@@ -1,0 +1,1610 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DNA Lysis Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Jost:wght@400;500;600;700&display=swap">
+<style>
+/* ===== DNA Lysis Lab: Y2K utopian scholastic (sunset sky, neon grid, chrome orbs, ice panels) ===== */
+:root{
+  --ink:#141a4a; --ink2:#2b3488; --soft:#5a6197; --faint:#8b8fb8;
+  --mag:#b52f8e; --mag2:#ff6fd0; --cyan:#1b7fc4; --cyan2:#7ae7ff; --gold:#c2840d; --gold2:#ffd54a; --lime:#3a9a2a; --red:#d6304f;
+  --display:"Anton","Impact","Arial Narrow Bold",sans-serif;
+  --body:"Jost","Century Gothic","Futura","Trebuchet MS",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0; height:100%; overflow:hidden; background:#2a1560}
+body{font-family:var(--body); color:var(--ink); font-size:16px; line-height:1.45}
+.game{position:fixed; inset:0; overflow:hidden}
+.stage3d{position:absolute; inset:0; touch-action:none}
+.stage3d canvas.gl{position:absolute; inset:0; width:100%; height:100%; display:block}
+.lbl-svg,.lbl-layer{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible}
+.lbl-svg line{stroke:rgba(255,255,255,.95); stroke-width:1.5}
+.lbl-svg circle{fill:#fff; stroke:#141a4a; stroke-width:1.5}
+.lbl{position:absolute; left:0; top:0; white-space:nowrap; font:500 15px/1.25 var(--body); color:var(--ink); padding:7px 13px; border-radius:16px;
+  background:linear-gradient(160deg,#fff 0%,#f1f6ff 55%,#dbe6ff 100%); box-shadow:0 0 0 2px #eef3ff,0 0 0 4px #7f93c9,0 8px 16px rgba(12,16,60,.35)}
+.lbl b{color:#1d2a8a}
+.stage-cap,.stage-counter,.stage-prompt{display:none}
+
+/* ice panels */
+.ice{position:relative; border-radius:24px; background:linear-gradient(160deg,#ffffff 0%,#f1f6ff 55%,#dbe6ff 100%);
+  box-shadow:0 0 0 3px #eef3ff,0 0 0 6px #7f93c9,0 0 0 8px #d9e3ff,0 18px 36px rgba(12,16,60,.4),inset 0 2px 0 #fff}
+.ice::after{content:""; position:absolute; left:0; right:0; top:0; height:42%; border-radius:24px 24px 60% 60%/24px 24px 26px 26px; background:linear-gradient(180deg,rgba(255,255,255,.7),rgba(255,255,255,0)); pointer-events:none}
+.ice>*{position:relative; z-index:1}
+b{color:#1d2a8a}
+.hl{background:linear-gradient(180deg,transparent 55%,#ffe36b 55%); padding:0 3px}
+
+/* glossy pill buttons */
+.btn{font:600 17px var(--body); letter-spacing:.02em; color:#fff; cursor:pointer; border-radius:999px; padding:10px 24px; min-height:44px; border:0;
+  background:linear-gradient(180deg,#ffb3ec 0%,#ff6fd0 45%,#b52f8e 55%,#e45bb8 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 2px #fff,0 0 0 4px #b52f8e,0 6px 14px rgba(60,10,60,.35);
+  text-shadow:0 1px 1px rgba(60,0,40,.5); display:inline-flex; align-items:center; justify-content:center; gap:8px; transition:filter .15s, transform .1s}
+.btn:hover{filter:brightness(1.08)} .btn:active{transform:translateY(1px)}
+.btn.cyan{background:linear-gradient(180deg,#c6f6ff 0%,#7ae7ff 45%,#1b7fc4 55%,#47b5ea 100%); box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 0 0 2px #fff,0 0 0 4px #1b7fc4,0 6px 14px rgba(10,30,80,.35)}
+.btn.gold{color:#4a2c00; text-shadow:0 1px 0 rgba(255,255,255,.6); background:linear-gradient(180deg,#fff3b8 0%,#ffd54a 45%,#e0a21b 55%,#ffd76a 100%); box-shadow:inset 0 1px 0 #fff,0 0 0 2px #fff,0 0 0 4px #c2840d,0 6px 14px rgba(80,50,0,.3)}
+.btn.ghost{color:var(--ink2); text-shadow:none; background:linear-gradient(180deg,#fff,#e6ecff); box-shadow:0 0 0 2px #fff,0 0 0 4px #7f93c9,0 4px 10px rgba(12,16,60,.25)}
+.btn:focus-visible,.opt:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #ffd54a; outline-offset:3px}
+.btn.hold{position:relative; overflow:hidden}
+.btn.hold i{position:absolute; left:0; top:0; bottom:0; width:0; background:rgba(255,255,255,.45); pointer-events:none}
+
+/* extruded display type */
+.disp{font-family:var(--display); font-weight:400; letter-spacing:.02em; color:#fff; text-transform:uppercase;
+  text-shadow:0 1px 0 #ffd6f2,0 2px 0 #e79bd0,0 3px 0 #c76ab3,0 4px 0 #a64898,0 5px 0 #84307c,0 6px 0 #5f1d5c,0 10px 18px rgba(30,6,40,.55)}
+
+/* HUD */
+.hud{position:absolute; left:14px; right:14px; top:12px; z-index:5; display:flex; align-items:center; gap:14px; padding:8px 14px 8px 10px; border-radius:999px}
+.orb{flex:none; width:46px; height:46px; border-radius:50%; position:relative; background:radial-gradient(circle at 33% 28%,#fff 0,#7ae7ff 32%,#1b7fc4 72%,#062b52 100%); box-shadow:0 6px 12px rgba(20,26,68,.35)}
+.orb::after{content:""; position:absolute; left:18%; top:12%; width:44%; height:26%; border-radius:50%; background:rgba(255,255,255,.85); transform:rotate(-24deg)}
+.orb.m{background:radial-gradient(circle at 33% 28%,#fff 0,#ff8fe0 32%,#b52f8e 72%,#4a0a39 100%)}
+.orb.g{background:radial-gradient(circle at 33% 28%,#fff 0,#ffd54a 32%,#c2840d 72%,#5a3600 100%)}
+.hud .t{display:flex; flex-direction:column; min-width:0}
+.hud .t small{font:600 11.5px var(--body); letter-spacing:.16em; text-transform:uppercase; color:var(--mag)}
+.hud .t span{font:400 24px/1 var(--display); letter-spacing:.03em; color:var(--ink2); text-transform:uppercase; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.hud .who{margin-left:auto; font:600 14px var(--body); color:var(--soft); white-space:nowrap}
+.icon{width:44px; padding:0}
+
+/* procedure card */
+.proc{position:absolute; right:16px; top:86px; width:300px; z-index:4; padding:14px 16px 12px}
+.proc h3{margin:0 0 6px; font:400 20px var(--display); letter-spacing:.04em; color:var(--mag); text-transform:uppercase}
+.proc .stg{font:700 11px var(--body); letter-spacing:.14em; text-transform:uppercase; color:var(--cyan); margin:8px 0 2px}
+.proc ol{list-style:none; margin:0; padding:0}
+.proc li{display:flex; gap:9px; align-items:flex-start; font:500 13.5px/1.3 var(--body); color:var(--soft); margin:5px 0}
+.proc li i{flex:none; width:19px; height:19px; margin-top:1px; border-radius:6px; border:2px solid #7f93c9; background:#fff; display:grid; place-items:center; font:900 13px var(--body); font-style:normal; color:#fff}
+.proc li.cur{color:var(--ink); font-weight:600} .proc li.cur i{border-color:var(--mag); box-shadow:0 0 0 3px rgba(255,111,208,.35)}
+.proc li.done{color:var(--ink2)} .proc li.done i{border-color:var(--lime); background:linear-gradient(180deg,#b6ff7a,#3a9a2a)}
+.proc li.done i::before{content:"\2713"}
+.proc .timer{margin-top:8px; text-align:center; font:400 26px var(--display); letter-spacing:.06em; color:var(--ink2)}
+
+/* caption */
+.caption{position:absolute; left:16px; right:332px; bottom:16px; z-index:6; padding:16px 20px; display:flex; align-items:center; gap:16px}
+.caption p{margin:0; flex:1; font-size:18px; line-height:1.45}
+.caption .acts{display:flex; gap:12px; flex-wrap:wrap; justify-content:flex-end; flex:none}
+.note{position:absolute; left:16px; top:86px; z-index:4; font:500 13px var(--body); color:#fff; background:rgba(20,26,80,.55); padding:6px 14px; border-radius:999px; max-width:46vw; box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 0 0 2px rgba(255,255,255,.35)}
+@media (max-width:1000px){ .proc{display:none} .caption{right:16px} }
+
+/* modal windows */
+.modal{position:absolute; inset:0; z-index:20; display:grid; place-items:center; padding:16px; background:rgba(30,10,60,.3)}
+.modal.low{place-items:end center; background:rgba(30,10,60,.08)}
+.win{width:min(680px,100%); max-height:calc(100vh - 32px); overflow:auto; padding:22px 24px 20px; animation:winIn .3s cubic-bezier(.2,1.3,.4,1)}
+.win.wide{width:min(860px,100%)}
+@keyframes winIn{from{transform:scale(.92); opacity:0} to{transform:none; opacity:1}}
+.wtag{display:inline-block; font:700 12px var(--body); letter-spacing:.16em; text-transform:uppercase; color:#fff; background:var(--mag); padding:4px 12px; border-radius:999px; margin-bottom:8px}
+.qtext{font:600 20px/1.35 var(--body); margin:0 0 14px; color:var(--ink)}
+.opts{display:grid; gap:10px}
+.opt{display:flex; align-items:center; gap:12px; text-align:left; cursor:pointer; padding:11px 14px; border-radius:16px; font:500 16.5px var(--body); color:var(--ink);
+  border:0; background:linear-gradient(180deg,#fff,#eef3ff); box-shadow:0 0 0 2px #c9d4f5,0 3px 8px rgba(12,16,60,.12)}
+.opt:hover:not(:disabled){box-shadow:0 0 0 2px var(--mag2),0 3px 8px rgba(12,16,60,.18)}
+.opt .k{flex:none; width:30px; height:30px; border-radius:50%; position:relative; display:grid; place-items:center; font:700 14px var(--body); color:#fff; background:radial-gradient(circle at 33% 28%,#fff 0,#7ae7ff 32%,#1b7fc4 72%,#062b52 100%)}
+.opt.right{box-shadow:0 0 0 3px #3a9a2a; background:linear-gradient(180deg,#f2ffe6,#cdf5ad)} .opt.right .k{background:radial-gradient(circle at 33% 28%,#fff 0,#b6ff7a 32%,#3a9a2a 72%,#123a0a 100%)}
+.opt.wrong{box-shadow:0 0 0 3px #f08aa0; background:linear-gradient(180deg,#fff2f5,#ffd5de); opacity:.8} .opt.wrong .k{background:radial-gradient(circle at 33% 28%,#fff 0,#ff9ab0 32%,#d6304f 72%,#4a0a18 100%)}
+.opt:disabled{cursor:default}
+.hintbox{margin-top:12px; padding:10px 14px; border-radius:14px; background:#fff1f5; box-shadow:0 0 0 2px #f4b3c3; color:#8a1a3b; font-size:15.5px}
+.afterbox{margin-top:12px; padding:10px 14px; border-radius:14px; background:#effde5; box-shadow:0 0 0 2px #a9e381; color:#24600a; font-size:15.5px}
+.winfoot{display:flex; justify-content:flex-end; gap:12px; margin-top:16px}
+.shake{animation:shk .35s} @keyframes shk{20%,60%{transform:translateX(-5px)} 40%,80%{transform:translateX(5px)}}
+
+/* choice cards (amount pickers) */
+.picks{display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin:6px 0}
+.pick{cursor:pointer; border:0; padding:14px 10px; border-radius:18px; font:600 17px var(--body); color:var(--ink); background:linear-gradient(180deg,#fff,#eef3ff); box-shadow:0 0 0 2px #c9d4f5,0 4px 10px rgba(12,16,60,.14); display:flex; flex-direction:column; align-items:center; gap:6px}
+.pick small{font:500 13px var(--body); color:var(--soft)}
+.pick .ic{font-size:30px; line-height:1}
+.pick:hover:not(:disabled){box-shadow:0 0 0 2px var(--mag2),0 4px 10px rgba(12,16,60,.2)}
+.pick.right{box-shadow:0 0 0 3px #3a9a2a; background:linear-gradient(180deg,#f2ffe6,#cdf5ad)} .pick.wrong{box-shadow:0 0 0 3px #f08aa0; opacity:.7}
+
+/* written responses */
+.wprompt{font:600 19px/1.35 var(--body); margin:0 0 10px}
+.wbank{margin:0 0 10px} .wbank b{font:700 12px var(--body); letter-spacing:.14em; text-transform:uppercase; color:var(--faint); margin-right:6px}
+.chip{display:inline-flex; cursor:pointer; padding:6px 13px; margin:3px; border-radius:999px; border:0; font:500 14.5px var(--body); color:var(--ink2); background:linear-gradient(180deg,#fff,#e8eeff); box-shadow:0 0 0 2px #c9d4f5}
+.chip:hover{box-shadow:0 0 0 2px var(--mag2)}
+.wbox{border-radius:18px; background:#fff; padding:12px 14px; box-shadow:0 0 0 2px #c9d4f5, inset 0 2px 4px rgba(12,16,60,.08)}
+.wbox .starter{font:600 16.5px var(--body); color:var(--mag)}
+.wbox textarea{width:100%; min-height:120px; border:0; outline:0; resize:vertical; font:500 16.5px/1.6 var(--body); color:var(--ink); background:repeating-linear-gradient(180deg,transparent 0 25.4px,#e6ebfa 25.4px 26.4px); padding:0}
+.wmeta{display:flex; justify-content:space-between; margin-top:6px; font:500 13.5px var(--body); color:var(--faint)}
+
+/* title + end screens */
+.screen{position:absolute; inset:0; z-index:30; display:grid; place-items:center; padding:16px; overflow:auto}
+.titlecard{width:min(620px,100%); padding:26px 30px 22px; text-align:center}
+.titlecard h1{margin:6px 0 0; font-size:clamp(44px,7vw,70px); line-height:.95}
+.titlecard .sub{margin:12px 0 2px; font:600 17px var(--body); color:var(--ink2); letter-spacing:.04em}
+.titlecard .by{margin:0 0 16px; font:500 13.5px var(--body); color:var(--soft)}
+.stages{display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin:0 0 18px}
+.stages div{display:flex; align-items:center; gap:8px; padding:5px 13px 5px 5px; border-radius:999px; background:#fff; box-shadow:0 0 0 2px #c9d4f5; font:600 14px var(--body); color:var(--ink2)}
+.stages .orb{width:24px; height:24px}
+.fields{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
+.fields input{flex:1 1 240px; max-width:340px; font:500 17px var(--body); padding:11px 18px; border-radius:999px; border:0; background:#fff; color:var(--ink); box-shadow:0 0 0 2px #c9d4f5, inset 0 2px 4px rgba(12,16,60,.1)}
+.warn{color:var(--red); font:600 14px var(--body); margin:8px 0 0}
+.teacher{margin-top:16px; padding-top:12px; border-top:2px dotted #c9d4f5; font:500 13px var(--body); color:var(--faint); display:flex; gap:6px; align-items:center; justify-content:center; flex-wrap:wrap}
+.teacher button{font:600 12.5px var(--body); border:0; background:#fff; color:var(--ink2); border-radius:999px; padding:4px 11px; cursor:pointer; box-shadow:0 0 0 2px #c9d4f5}
+.teacher a{color:var(--cyan); font-weight:600}
+.cert{width:min(640px,100%); padding:26px 30px 22px; text-align:center}
+.cert .ribbon{display:inline-block; padding:6px 20px; border-radius:999px; font:700 13px var(--body); letter-spacing:.18em; text-transform:uppercase; color:#4a2c00; background:linear-gradient(180deg,#fff3b8,#ffd54a 45%,#e0a21b 55%,#ffd76a); box-shadow:0 0 0 2px #fff,0 0 0 4px #c2840d}
+.cert h2{margin:14px 0 2px; font-size:clamp(36px,5vw,54px); line-height:1}
+.cert .line{font:500 15px var(--body); color:var(--soft); margin:8px 0 0}
+.cert .big{display:flex; justify-content:center; gap:14px; margin:16px 0}
+.cert .big div{padding:10px 18px; border-radius:18px; background:#fff; box-shadow:0 0 0 2px #c9d4f5}
+.cert .big b{display:block; font:400 34px var(--display); color:var(--mag)} .cert .big span{font:600 12.5px var(--body); color:var(--soft)}
+.cert .code{font:600 15px var(--body); color:var(--soft)} .cert .code b{font:400 22px var(--display); letter-spacing:.12em; color:var(--ink2)}
+.submit{margin:14px 0; padding:10px 14px; border-radius:16px; background:#effde5; box-shadow:0 0 0 2px #a9e381; color:#24600a; font-weight:600}
+.tform{display:grid; grid-template-columns:110px 1fr; gap:8px 10px; align-items:center} .tform label{font:600 13px var(--body); color:var(--soft); text-align:right}
+.tform input{font:500 15px var(--body); padding:7px 12px; border-radius:10px; border:1px solid #c9d4f5}
+#tResult{margin-top:10px; font-weight:700} #tResult.ok{color:var(--lime)} #tResult.bad{color:var(--red)}
+.flash{position:absolute; inset:0; pointer-events:none; opacity:0; z-index:15; background:#fff}
+.pop{position:absolute; right:12px; top:-8px; font:400 20px var(--display); color:var(--lime); text-shadow:0 1px 0 #fff; animation:popup .9s ease-out forwards; pointer-events:none}
+@keyframes popup{from{transform:translateY(0); opacity:1} to{transform:translateY(-30px); opacity:0}}
+
+/* report card */
+.report{position:absolute; inset:0; z-index:40; overflow:auto; background:#2a1560; padding:20px}
+.rpage{max-width:880px; margin:0 auto; background:#fff; border-radius:18px; padding:24px 28px; font:400 14.5px/1.5 var(--body); color:#14183a}
+.rhead{display:flex; justify-content:space-between; align-items:flex-end; gap:12px; border-bottom:4px solid var(--mag); padding-bottom:10px; margin-bottom:12px}
+.rhead h1{margin:0; font:400 30px var(--display); letter-spacing:.03em; color:var(--ink2); text-transform:uppercase} .rhead small{font:500 12.5px var(--body); color:var(--soft)}
+.rmeta{display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:14px}
+.rmeta div{padding:6px 10px; border-radius:10px; background:#f3f5ff; border:1px solid #dde3f7} .rmeta span{display:block; font:700 10.5px var(--body); letter-spacing:.12em; text-transform:uppercase; color:var(--faint)} .rmeta b{font:600 15px var(--body); color:var(--ink)}
+.rsec{margin:14px 0 4px; font:400 19px var(--display); letter-spacing:.04em; text-transform:uppercase; color:var(--mag); border-bottom:1px solid #e3e7f7}
+.ritem{display:grid; grid-template-columns:1.3fr 1.4fr 120px; gap:10px; padding:4px 0; border-bottom:1px dotted #e3e7f7}
+.ritem .q{font-weight:600} .ritem .r{text-align:right; font:600 13px var(--body)} .r.ok{color:var(--lime)} .r.re{color:var(--gold)} .r.na{color:var(--faint)}
+.rq{margin:10px 0 2px; font-weight:600} .rans{padding:8px 12px; border-left:4px solid var(--cyan2); background:#f6f9ff; white-space:pre-wrap}
+.rfoot{margin-top:16px; font:500 12px var(--body); color:var(--soft)}
+.rbtns{display:flex; gap:12px; justify-content:center; margin:0 auto 16px}
+@media print{
+  @page{margin:12mm}
+  html,body{height:auto; overflow:visible; background:#fff}
+  .game{position:static}
+  .game > *:not(#report){display:none!important}
+  .report{position:static; padding:0; background:#fff; overflow:visible}
+  .rbtns{display:none} .rpage{padding:0; border-radius:0; max-width:none}
+  .ritem,.rq,.rans{break-inside:avoid}
+}
+
+</style>
+<div class="game" id="game">
+  <div class="stage3d" id="stage"></div>
+  <div class="note" id="scaleNote" hidden></div>
+
+  <header class="hud ice" id="hud" hidden>
+    <div class="orb m"></div>
+    <div class="t"><small id="stgSmall">Stage 1 of 3</small><span id="stgTitle">Cell Collection</span></div>
+    <div class="who" id="playerName"></div>
+    <button class="btn ghost" id="skipBtn" hidden>Skip &#9656;&#9656;</button>
+    <button class="btn ghost icon" id="muteBtn" title="Sound on/off"></button>
+  </header>
+
+  <aside class="proc ice" id="proc" hidden>
+    <h3>Procedure</h3>
+    <div class="stg">Stage 1 &middot; Cell collection</div>
+    <ol><li data-n="1"><i></i>Rinse your mouth with water</li><li data-n="2"><i></i>Scrape the inside of your cheek (30 s)</li><li data-n="3"><i></i>Swirl the toothpick in 10 mL distilled water</li></ol>
+    <div class="stg">Stage 2 &middot; Lysis solution</div>
+    <ol><li data-n="4"><i></i>Add 1 mL liquid dish soap</li><li data-n="5"><i></i>Add &frac12; tsp salt, stir gently (30 s)</li><li data-n="6"><i></i>Let it sit 2 minutes</li></ol>
+    <div class="stg">Stage 3 &middot; Precipitation</div>
+    <ol><li data-n="7"><i></i>Drizzle 10 mL chilled isopropyl alcohol down the side</li><li data-n="8"><i></i>Wait 2&ndash;3 minutes, don't disturb</li><li data-n="9"><i></i>Find the DNA and move it to fresh alcohol</li></ol>
+    <div class="timer" id="timer" hidden></div>
+  </aside>
+
+  <div class="caption ice" id="caption" hidden><p id="capText"></p><div class="acts" id="acts"></div></div>
+
+  <div class="modal" id="quiz" hidden><div class="win ice" id="quizWin">
+    <span class="wtag" id="quizTag">Checkpoint</span>
+    <p class="qtext" id="quizQ"></p>
+    <div class="opts" id="quizOpts"></div>
+    <div class="hintbox" id="quizHint" hidden></div>
+    <div class="afterbox" id="quizAfter" hidden></div>
+    <div class="winfoot"><button class="btn" id="quizNext" hidden>Continue &#9656;</button></div>
+  </div></div>
+
+  <div class="modal" id="task" hidden><div class="win ice" id="taskWin"></div></div>
+
+  <div class="screen" id="title"><div class="titlecard ice">
+    <div style="display:flex;gap:10px;justify-content:center"><div class="orb m"></div><div class="orb"></div><div class="orb g"></div></div>
+    <h1 class="disp">DNA<br>Lysis Lab</h1>
+    <p class="sub">Extracting DNA from cheek cells with soap, salt &amp; alcohol</p>
+    <p class="by">Forensic Science &middot; Mr. Almond &middot; virtual lab, in place of the hands-on activity</p>
+    <div class="stages"><div><span class="orb m"></span>Cell collection</div><div><span class="orb"></span>Lysis solution</div><div><span class="orb g"></span>Precipitation</div></div>
+    <div class="fields"><input id="nameIn" maxlength="40" placeholder="First and last name" autocomplete="off"><input id="periodIn" maxlength="6" placeholder="Period" autocomplete="off" style="flex:0 1 120px"></div>
+    <button class="btn" id="startBtn" style="width:100%;margin-top:16px">Start the lab &#9656;</button>
+    <p class="warn" id="nameWarn" hidden>Type your name and period first, so they show on your report card.</p>
+    <div style="margin-top:12px" id="resume" hidden><button class="btn ghost" id="resumeBtn"><span id="resumeTxt"></span></button></div>
+    <p class="by" style="margin:14px 0 0">About 15 minutes &middot; sound on!</p>
+    <div class="teacher">Teacher preview:<button data-jump="1">Stage 1</button><button data-jump="2">Stage 2</button><button data-jump="3">Stage 3</button><button data-jump="4">Questions</button> &middot; <a href="#" id="teacherLink">Check a completion code</a></div>
+  </div></div>
+
+  <div class="screen" id="end" hidden><div class="cert ice">
+    <span class="ribbon">&#9733; DNA extracted &#9733;</span>
+    <h2 class="disp" id="endName"></h2>
+    <p class="line">DNA Lysis Lab &middot; all 3 stages and 5 discussion questions complete</p>
+    <div class="big"><div><b id="endSteps"></b><span>procedure steps</span></div><div><b id="endFirst"></b><span>lab choices right on the first try</span></div><div><b>5/5</b><span>questions answered</span></div></div>
+    <div class="code"><span id="endDate"></span> &middot; Code: <b id="endCode"></b></div>
+    <div class="submit">Open your <b>report card</b>, choose <b>Print &rarr; Save as PDF</b>, and turn the PDF in on Google Classroom.</div>
+    <div style="display:flex;gap:12px;justify-content:center"><button class="btn gold" id="reportBtn">Open my report card &#9656;</button><button class="btn ghost" id="againBtn">Back to title</button></div>
+  </div></div>
+
+  <div class="report" id="report" hidden></div>
+  <div class="modal" id="teacher" hidden><div class="win ice">
+    <span class="wtag">Teacher</span>
+    <div class="tform"><label for="tName">Student name</label><input id="tName"><label for="tDate">Date</label><input id="tDate" type="date"><label for="tCode">Code</label><input id="tCode"></div>
+    <div id="tResult"></div>
+    <div class="winfoot"><button class="btn ghost" id="tClose">Close</button><button class="btn cyan" id="tCheck">Check</button></div>
+  </div></div>
+  <div class="flash" id="flash"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+var LITE = true;
+"use strict";
+THREE.ColorManagement.legacyMode = false;
+/* =====================================================================
+   Viral Cycle Lab 3D: engine (renderer, materials, labels, camera, player)
+   Units: 1 world unit = 1 nanometre.
+   ===================================================================== */
+const V3 = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
+if (typeof LITE === "undefined") var LITE = false;
+if (typeof MOBILE === "undefined") var MOBILE = false;
+const LQ = (hi, lo) => (LITE ? lo : hi);   // graphics level: full (board demo) vs lite (student Chromebooks)
+const $ = (s) => document.querySelector(s);
+const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+const lerp = (a, b, t) => a + (b - a) * t;
+const seg = (t, a, b) => clamp((t - a) / (b - a));
+const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const es = (t, a, b) => ease(seg(t, a, b));
+const smooth = (t) => t * t * t * (t * (t * 6 - 15) + 10);
+const ss = (t, a, b) => smooth(seg(t, a, b));
+const TAU = Math.PI * 2;
+const REDUCED = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+let CLOCK = 0;
+function mulberry(seed) {
+  return function () {
+    seed |= 0; seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+/* smooth pseudo-random wobble (for Brownian-looking drift) */
+function wob(seed, t, f = 1) {
+  return Math.sin(t * 1.13 * f + seed * 1.7) * 0.5 + Math.sin(t * 0.71 * f + seed * 4.1) * 0.3 + Math.sin(t * 2.37 * f + seed * 0.3) * 0.2;
+}
+function wob3(seed, t, amp, f = 1) { return V3(wob(seed, t, f) * amp, wob(seed + 11, t, f) * amp, wob(seed + 23, t, f) * amp); }
+const lerpV = (a, b, t) => V3(lerp(a.x, b.x, t), lerp(a.y, b.y, t), lerp(a.z, b.z, t));
+const toV = (a) => (a.isVector3 ? a : V3(a[0], a[1], a[2]));
+
+/* ---------- geometry helpers ---------- */
+function mergeGeos(parts) {
+  // parts: [{geo, matrix?, color?}] -> non-indexed BufferGeometry with position, normal (+color if any part has color)
+  let n = 0; const prepared = [];
+  const anyColor = parts.some((p) => p.color);
+  for (const p of parts) {
+    let g = p.geo.index ? p.geo.toNonIndexed() : p.geo.clone();
+    if (p.matrix) g.applyMatrix4(p.matrix);
+    if (!g.attributes.normal) g.computeVertexNormals();
+    prepared.push({ g, color: p.color ? new THREE.Color(p.color) : new THREE.Color(1, 1, 1) });
+    n += g.attributes.position.count;
+  }
+  const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = anyColor ? new Float32Array(n * 3) : null;
+  let o = 0;
+  for (const { g, color } of prepared) {
+    pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3);
+    if (col) for (let i = 0; i < g.attributes.position.count; i++) { col[(o + i) * 3] = color.r; col[(o + i) * 3 + 1] = color.g; col[(o + i) * 3 + 2] = color.b; }
+    o += g.attributes.position.count;
+  }
+  const out = new THREE.BufferGeometry();
+  out.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  out.setAttribute("normal", new THREE.BufferAttribute(nor, 3));
+  if (col) out.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  return out;
+}
+function mat4(pos, quat, scale) { const m = new THREE.Matrix4(); m.compose(pos || V3(), quat || new THREE.Quaternion(), scale || V3(1, 1, 1)); return m; }
+function quatFromZ(dir, xHint) {
+  // rotation taking +Z to dir, with +X as close as possible to xHint
+  const z = dir.clone().normalize();
+  let x = xHint ? xHint.clone() : V3(1, 0, 0);
+  x.sub(z.clone().multiplyScalar(x.dot(z)));
+  if (x.lengthSq() < 1e-6) { x = Math.abs(z.x) < 0.9 ? V3(1, 0, 0) : V3(0, 1, 0); x.sub(z.clone().multiplyScalar(x.dot(z))); }
+  x.normalize(); const y = z.clone().cross(x);
+  const m = new THREE.Matrix4().makeBasis(x, y, z); return new THREE.Quaternion().setFromRotationMatrix(m);
+}
+function quatFromY(dir, xHint) { const q = quatFromZ(dir, xHint); return q.multiply(new THREE.Quaternion().setFromAxisAngle(V3(1, 0, 0), Math.PI / 2)); }
+/* lumpy blob geometry (proteins) */
+function blobGeo(r = 1, detail = 1, lump = 0.18, seed = 1, stretch = [1, 1, 1]) {
+  const g = new THREE.IcosahedronGeometry(r, detail);
+  const p = g.attributes.position, rnd = mulberry(seed);
+  const ph = [rnd() * 6, rnd() * 6, rnd() * 6];
+  for (let i = 0; i < p.count; i++) {
+    const v = V3(p.getX(i), p.getY(i), p.getZ(i)); const n = v.clone().normalize();
+    const k = 1 + lump * (Math.sin(n.x * 3.1 + ph[0]) * Math.sin(n.y * 2.7 + ph[1]) + 0.6 * Math.sin(n.z * 4.3 + ph[2]));
+    v.copy(n.multiplyScalar(r * k)); v.x *= stretch[0]; v.y *= stretch[1]; v.z *= stretch[2];
+    p.setXYZ(i, v.x, v.y, v.z);
+  }
+  g.computeVertexNormals(); return g;
+}
+
+/* ---------- textures ---------- */
+function canvasTex(w, h, draw, repeat) {
+  const c = document.createElement("canvas"); c.width = w; c.height = h; const x = c.getContext("2d"); draw(x, w, h);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; if (repeat) t.repeat.set(repeat[0], repeat[1]);
+  t.anisotropy = 4; return t;
+}
+const TEX = {};
+function texLipid() { // packed lipid heads (bump)
+  return TEX.lipid || (TEX.lipid = canvasTex(128, 128, (x, w, h) => {
+    x.fillStyle = "#808080"; x.fillRect(0, 0, w, h); const r = mulberry(4);
+    for (let j = 0; j < 12; j++) for (let i = 0; i < 12; i++) { const cx = (i + (j % 2) * 0.5) * (w / 12) + (r() - 0.5) * 3, cy = j * (h / 12) + (r() - 0.5) * 3;
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, 6); g.addColorStop(0, "#fff"); g.addColorStop(1, "#808080"); x.fillStyle = g; x.beginPath(); x.arc(cx, cy, 6, 0, TAU); x.fill(); }
+  }));
+}
+function texDNA() { // two grooves (major/minor) as diagonal stripes; u along strand, v around
+  return TEX.dna || (TEX.dna = canvasTex(64, 64, (x, w, h) => {
+    x.fillStyle = "#ffffff"; x.fillRect(0, 0, w, h);
+    x.strokeStyle = "rgba(0,0,0,0.42)"; x.lineWidth = 9;
+    for (let k = -2; k <= 2; k++) { x.beginPath(); x.moveTo(k * w, 0); x.lineTo(k * w + w, h); x.stroke(); x.beginPath(); x.moveTo(k * w + w * 0.42, 0); x.lineTo(k * w + w * 1.42, h); x.stroke(); }
+    x.strokeStyle = "rgba(255,255,255,0.8)"; x.lineWidth = 2;
+    for (let k = -2; k <= 2; k++) { x.beginPath(); x.moveTo(k * w + w * 0.2, 0); x.lineTo(k * w + w * 1.2, h); x.stroke(); }
+  }));
+}
+function texMesh() { // peptidoglycan net (alpha)
+  return TEX.pg || (TEX.pg = canvasTex(128, 128, (x, w, h) => {
+    x.clearRect(0, 0, w, h); x.strokeStyle = "#fff"; x.lineWidth = 7;
+    for (let i = 0; i <= 4; i++) { x.beginPath(); x.moveTo(0, i * h / 4); x.lineTo(w, i * h / 4); x.stroke(); }
+    x.lineWidth = 4; for (let i = 0; i <= 8; i++) { x.beginPath(); x.moveTo(i * w / 8, 0); x.lineTo(i * w / 8 + 6, h); x.stroke(); }
+  }));
+}
+
+/* ---------- materials ---------- */
+function rimify(mat, color = "#ffffff", power = 2.6, strength = 0.35, backDim = 0.55) {
+  const col = new THREE.Color(color);
+  mat.onBeforeCompile = (sh) => {
+    sh.uniforms.rimColor = { value: col }; sh.uniforms.rimPow = { value: power }; sh.uniforms.rimStr = { value: strength };
+    sh.fragmentShader = sh.fragmentShader
+      .replace("#include <common>", "#include <common>\nuniform vec3 rimColor; uniform float rimPow; uniform float rimStr;")
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+        float rimF = pow(1.0 - clamp(abs(dot(normal, normalize(vViewPosition))), 0.0, 1.0), rimPow);
+        totalEmissiveRadiance += rimColor * rimF * rimStr;
+        if (!gl_FrontFacing) { diffuseColor.rgb *= ${backDim.toFixed(2)}; }`);
+  };
+  mat.customProgramCacheKey = () => `rim_${color}_${power}_${strength}_${backDim}`;
+  return mat;
+}
+function M(color, o = {}) {
+  if (LITE) {   // cheaper Blinn-Phong shading: same colours and gloss highlight, no PBR or reflections
+    const m = new THREE.MeshPhongMaterial({ color, transparent: !!o.transparent, opacity: o.opacity ?? 1, side: o.side ?? THREE.FrontSide, vertexColors: !!o.vc, depthWrite: o.depthWrite ?? true,
+      emissive: o.emissive || 0x000000, emissiveIntensity: o.ei ?? 1, shininess: o.rough !== undefined ? Math.max(8, 90 * (1 - o.rough)) : 50, specular: new THREE.Color(0x3a3a3a), flatShading: !!o.flat });
+    if (o.map) m.map = o.map; if (o.alphaMap) { m.alphaMap = o.alphaMap; m.alphaTest = o.alphaTest ?? 0.4; }
+    if (o.clip) m.clippingPlanes = o.clip;
+    if (o.rim !== false) rimify(m, o.rimColor || "#ffffff", o.rimPow ?? 2.6, o.rimStr ?? 0.3, o.backDim ?? 0.55);
+    return m;
+  }
+  const m = new (o.physical ? THREE.MeshPhysicalMaterial : THREE.MeshStandardMaterial)({
+    color, roughness: o.rough ?? 0.42, metalness: o.metal ?? 0.0, transparent: !!o.transparent, opacity: o.opacity ?? 1,
+    side: o.side ?? THREE.FrontSide, vertexColors: !!o.vc, depthWrite: o.depthWrite ?? true, emissive: o.emissive || 0x000000,
+    emissiveIntensity: o.ei ?? 1, flatShading: !!o.flat,
+  });
+  m.envMapIntensity = o.env ?? 0.55;
+  if (o.physical) { m.clearcoat = o.clearcoat ?? 0.6; m.clearcoatRoughness = o.ccr ?? 0.25; }
+  if (o.map) m.map = o.map; if (o.bump) { m.bumpMap = o.bump; m.bumpScale = o.bumpScale ?? 1; }
+  if (o.alphaMap) { m.alphaMap = o.alphaMap; m.alphaTest = o.alphaTest ?? 0.4; }
+  if (o.clip) m.clippingPlanes = o.clip;
+  if (o.rim !== false) rimify(m, o.rimColor || "#ffffff", o.rimPow ?? 2.6, o.rimStr ?? 0.3, o.backDim ?? 0.55);
+  return m;
+}
+
+/* ---------- Label overlay (HTML, margin labels with leader lines) ---------- */
+class Labels {
+  constructor(wrap) {
+    this.wrap = wrap;
+    this.svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); this.svg.setAttribute("class", "lbl-svg"); wrap.appendChild(this.svg);
+    this.layer = document.createElement("div"); this.layer.className = "lbl-layer"; wrap.appendChild(this.layer);
+    this.cap = document.createElement("div"); this.cap.className = "stage-cap"; wrap.appendChild(this.cap);
+    this.counter = document.createElement("div"); this.counter.className = "stage-counter"; this.counter.hidden = true; wrap.appendChild(this.counter);
+    this.prompt = document.createElement("div"); this.prompt.className = "stage-prompt"; this.prompt.hidden = true; wrap.appendChild(this.prompt);
+    this.items = new Map(); this.show = true; this.tmp = V3();
+  }
+  setCaption(text, cls) { if (this.cap.textContent !== text) this.cap.textContent = text; this.cap.className = "stage-cap " + (cls || ""); }
+  setCounter(title, value, color) {
+    if (!title) { this.counter.hidden = true; return; }
+    this.counter.hidden = false; const h = `<span>${title}</span><b style="color:${color || "#06466f"}">${value}</b>`; if (this.counter._h !== h) { this.counter.innerHTML = h; this.counter._h = h; }
+  }
+  setPrompt(text) { this.prompt.hidden = !text; if (text && this.prompt.textContent !== text) this.prompt.textContent = text; }
+  update(list, camera, w, h) {
+    const seen = new Set(); let lines = "";
+    if (this.show) for (const s of list) {
+      if (!s || (s.a ?? 1) <= 0.02) continue;
+      const key = s.key || s.text; seen.add(key);
+      let it = this.items.get(key);
+      if (!it) { const el = document.createElement("div"); el.className = "lbl"; el.innerHTML = s.text.replace(/\n/g, "<br>"); this.layer.appendChild(el); it = { el, w: 0, h: 0 }; this.items.set(key, it); }
+      if (s.cls !== it.cls) { it.el.className = "lbl " + (s.cls || ""); it.cls = s.cls; it.w = 0; }
+      if (!it.w) { it.w = it.el.offsetWidth; it.h = it.el.offsetHeight; }
+      const a = clamp(s.a ?? 1); it.el.style.opacity = a;
+      const side = s.side || "r", fy = s.y ?? 0.5;
+      let x, y = clamp(fy * h - it.h / 2, 4, h - it.h - 4);
+      if (side === "l") x = 8; else if (side === "r") x = w - it.w - 8; else { x = clamp((s.x ?? 0.5) * w - it.w / 2, 8, w - it.w - 8); y = side === "t" ? 8 + (s.y || 0) * h : h - it.h - 46 - (s.y || 0) * h; }
+      it.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`; it.el.style.display = "";
+      if (s.at) {
+        const p = s.at.isObject3D ? s.at.getWorldPosition(this.tmp) : this.tmp.copy(s.at);
+        p.project(camera);
+        if (p.z < 1 && Math.abs(p.x) < 1.1 && Math.abs(p.y) < 1.1) {
+          const ax = (p.x * 0.5 + 0.5) * w, ay = (-p.y * 0.5 + 0.5) * h;
+          const ex = clamp(ax, x, x + it.w), ey = clamp(ay, y, y + it.h);
+          lines += `<line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${ex.toFixed(1)}" y2="${ey.toFixed(1)}" style="opacity:${a}"/><circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3" style="opacity:${a}"/>`;
+        }
+      }
+    }
+    for (const [k, it] of this.items) if (!seen.has(k)) it.el.style.display = "none";
+    this.svg.setAttribute("viewBox", `0 0 ${w} ${h}`); this.svg.innerHTML = lines;
+  }
+  clear() { for (const [, it] of this.items) it.el.remove(); this.items.clear(); this.svg.innerHTML = ""; }
+}
+
+/* ---------- camera keyframes ---------- */
+function camAt(keys, t) {
+  // keys: [{t, p:[x,y,z], l:[x,y,z], fov?}] eased between consecutive keys
+  if (t <= keys[0].t) return { p: toV(keys[0].p), l: toV(keys[0].l), fov: keys[0].fov || 40 };
+  for (let i = 0; i < keys.length - 1; i++) {
+    const a = keys[i], b = keys[i + 1];
+    if (t <= b.t) { const u = smooth(seg(t, a.t, b.t)); return { p: lerpV(toV(a.p), toV(b.p), u), l: lerpV(toV(a.l), toV(b.l), u), fov: lerp(a.fov || 40, b.fov || 40, u) }; }
+  }
+  const k = keys[keys.length - 1]; return { p: toV(k.p), l: toV(k.l), fov: k.fov || 40 };
+}
+
+/* ---------- Stage: one WebGL view ---------- */
+class Stage {
+  constructor(wrap) {
+    this.wrap = wrap;
+    this.canvas = document.createElement("canvas"); this.canvas.className = "gl"; wrap.prepend(this.canvas);
+    this.renderer = new THREE.WebGLRenderer({ canvas: this.canvas, antialias: !LITE, logarithmicDepthBuffer: !LITE, powerPreference: LITE ? "default" : "high-performance" });
+    if (LITE) this.quality = 0.85;
+    this.renderer.outputEncoding = THREE.sRGBEncoding; this.renderer.toneMapping = THREE.ACESFilmicToneMapping; this.renderer.toneMappingExposure = 1.0;
+    this.renderer.localClippingEnabled = true;
+    this.scene = new THREE.Scene();
+    this.camera = new THREE.PerspectiveCamera(40, 16 / 10, 0.5, 60000);
+    this.labels = new Labels(wrap);
+    this.orbit = { yaw: 0, pitch: 0, zoom: 1 };
+    this.worlds = new Map(); this.def = null;
+    this.setupLights(); this.bindPointer();
+    const ro = new ResizeObserver(() => this.resize()); ro.observe(wrap); this.resize();
+  }
+  setupLights() {
+    const s = this.scene;
+    this.hemi = new THREE.HemisphereLight(0xe8f8ff, 0x4a6f98, 0.75); s.add(this.hemi);
+    this.key = new THREE.DirectionalLight(0xfff4e6, 1.55); this.key.position.set(-0.6, 1, 0.8); s.add(this.key);
+    this.fill = new THREE.DirectionalLight(0x9fdcff, 0.55); this.fill.position.set(1, -0.3, -0.6); s.add(this.fill);
+    if (LITE) { this.hemi.intensity = 0.95; return; }   // lite: no reflection map
+    // environment for glossy reflections (Aero sheen)
+    const pm = new THREE.PMREMGenerator(this.renderer);
+    const es = new THREE.Scene(); const g = new THREE.SphereGeometry(10, 32, 16);
+    const cols = []; const p = g.attributes.position; const top = new THREE.Color("#e9fbff"), mid = new THREE.Color("#7fd3ff"), low = new THREE.Color("#2a6d9e");
+    for (let i = 0; i < p.count; i++) { const y = p.getY(i) / 10; const c = y > 0 ? mid.clone().lerp(top, y) : mid.clone().lerp(low, -y); cols.push(c.r, c.g, c.b); }
+    g.setAttribute("color", new THREE.Float32BufferAttribute(cols, 3));
+    es.add(new THREE.Mesh(g, new THREE.MeshBasicMaterial({ side: THREE.BackSide, vertexColors: true })));
+    const panel = new THREE.Mesh(new THREE.PlaneGeometry(6, 3), new THREE.MeshBasicMaterial({ color: 0xffffff })); panel.position.set(-3, 6, 5); panel.lookAt(0, 0, 0); es.add(panel);
+    const panel2 = panel.clone(); panel2.position.set(6, 2, -4); panel2.lookAt(0, 0, 0); es.add(panel2);
+    this.scene.environment = pm.fromScene(es, 0.04).texture; pm.dispose();
+  }
+  setBackground(top, bottom, fogColor, fogNear, fogFar) {
+    const key = top + bottom;
+    if (this._bgKey !== key) {
+      this._bgKey = key;
+      this.scene.background = canvasTex(4, 256, (x, w, h) => { const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, top); gr.addColorStop(1, bottom); x.fillStyle = gr; x.fillRect(0, 0, w, h); });
+      this.scene.background.wrapS = this.scene.background.wrapT = THREE.ClampToEdgeWrapping; this.scene.background.encoding = THREE.sRGBEncoding;
+    }
+    if (fogColor) { if (!this.scene.fog) this.scene.fog = new THREE.Fog(fogColor, fogNear, fogFar); this.scene.fog.color.set(fogColor); this.scene.fog.near = fogNear; this.scene.fog.far = fogFar; }
+    else this.scene.fog = null;
+  }
+  bindPointer() {
+    let drag = null;
+    const el = this.wrap;
+    el.addEventListener("pointerdown", (e) => { if (e.target.closest("button,input,select,a")) return; drag = { x: e.clientX, y: e.clientY, yaw: this.orbit.yaw, pitch: this.orbit.pitch }; el.setPointerCapture(e.pointerId); el.classList.add("dragging"); });
+    el.addEventListener("pointermove", (e) => { if (!drag) return; this.orbit.yaw = drag.yaw - (e.clientX - drag.x) * 0.008; this.orbit.pitch = clamp(drag.pitch + (e.clientY - drag.y) * 0.006, -1.2, 1.2); this.userMoved = true; });
+    const up = () => { drag = null; el.classList.remove("dragging"); };
+    el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    el.addEventListener("wheel", (e) => { if (!e.ctrlKey && !this.wheelZoom) return; e.preventDefault(); this.orbit.zoom = clamp(this.orbit.zoom * Math.exp(e.deltaY * 0.0012), 0.35, 3); this.userMoved = true; }, { passive: false });
+  }
+  resetOrbit() { this.orbit.yaw = 0; this.orbit.pitch = 0; this.orbit.zoom = 1; this.userMoved = false; }
+  resize() {
+    const r = this.wrap.getBoundingClientRect(); if (!r.width) return;
+    this.w = r.width; this.h = r.height || r.width * 0.6;
+    const dpr = Math.min(window.devicePixelRatio || 1, MOBILE ? 2 : LQ(1.5, 1)) * (this.quality || 1);
+    this.renderer.setPixelRatio(dpr); this.renderer.setSize(this.w, this.h, false);
+    this.camera.aspect = this.w / this.h; this.camera.updateProjectionMatrix();
+  }
+  use(def) {
+    if (this.def === def) return;
+    if (this.def) { const w = this.worlds.get(this.def.world); if (w) w.root.visible = false; }
+    this.def = def;
+    let w = this.worlds.get(def.world);
+    if (!w) { w = def.build(this); this.worlds.set(def.world, w); this.scene.add(w.root); }
+    w.root.visible = true; this.world = w; this.labels.clear();
+  }
+  setCam(c) {
+    const off = c.p.clone().sub(c.l);
+    if (this.orbit.yaw || this.orbit.pitch) {
+      off.applyAxisAngle(V3(0, 1, 0), this.orbit.yaw);
+      const right = off.clone().cross(V3(0, 1, 0)).normalize();
+      if (right.lengthSq() > 0) off.applyAxisAngle(right, this.orbit.pitch);
+    }
+    off.multiplyScalar(this.orbit.zoom);
+    this.camera.position.copy(c.l).add(off); this.camera.lookAt(c.l);
+    if (Math.abs(this.camera.fov - (c.fov || 40)) > 0.01) { this.camera.fov = c.fov || 40; this.camera.updateProjectionMatrix(); }
+    const d = off.length(); this.camera.near = Math.max(LQ(0.2, 0.3), d * LQ(0.01, 0.02)); this.camera.far = Math.max(LQ(8000, 3000), d * LQ(40, 30)); this.camera.updateProjectionMatrix();
+  }
+  render(def, step, t, st) {
+    if (!this.w) return;
+    // adaptive resolution: if frames are slow on this device, render fewer pixels
+    const now = performance.now(); if (!this.measure) this._lt = 0; if (this._lt) { const ft = now - this._lt; this._ft = this._ft ? this._ft * 0.9 + ft * 0.1 : ft;
+      this._n = (this._n || 0) + 1; if (this._n > 40 && this._ft > LQ(45, 36) && (this.quality || 1) > LQ(0.6, 0.45) && ft < 400) { this.quality = (this.quality || 1) - 0.15; this._n = 0; this.resize(); } }
+    this._lt = now;
+    this.use(def);
+    const out = def.update(this.world, step, t, st, this) || {};
+    if (out.cam) this.setCam(out.cam);
+    this.renderer.render(this.scene, this.camera);
+    this.labels.update(out.labels || [], this.camera, this.w, this.h);
+  }
+}
+
+/* ---------- Player (step timeline) ---------- */
+class Player {
+  constructor(opts) {
+    Object.assign(this, { stage: opts.stage, scene: null, step: 0, t: 0, hold: 0, playing: false, speed: 1, auto: true, st: {} });
+    this.onStep = opts.onStep || (() => {}); this.onFrame = opts.onFrame || (() => {}); this.onBlocked = opts.onBlocked || (() => {}); this.onPlayState = opts.onPlayState || (() => {});
+  }
+  setScene(sc) { this.scene = sc; this.st = sc.init ? sc.init() : {}; this.step = 0; this.t = 0; this.hold = 0; this.pause(); this.stage.resetOrbit(); this.onStep(); }
+  get cur() { return this.scene.steps[this.step]; }
+  get last() { return this.scene.steps.length - 1; }
+  blocked() { const s = this.cur; return !!(s.needs && !s.needs(this.st)); }
+  go(i, t = 0) { this.step = clamp(i, 0, this.last); this.t = t; this.hold = 0; this.stage.resetOrbit(); if (this.cur.onEnter) this.cur.onEnter(this.st, this); this.onStep(); }
+  play() {
+    if (this.step === this.last && this.t >= 1) this.go(0);
+    if (this.t >= 1 && this.step < this.last && !this.blocked()) this.go(this.step + 1);
+    if (this.blocked()) { this.onBlocked(); return; }
+    this.playing = true; this.onPlayState(true);
+  }
+  pause() { this.playing = false; this.onPlayState(false); }
+  toggle() { this.playing ? this.pause() : this.play(); }
+  tick(dt) {
+    if (!this.playing || !this.scene) return;
+    if (this.blocked()) { this.pause(); this.onBlocked(); return; }
+    if (this.hold > 0) {
+      this.hold -= dt;
+      if (this.hold <= 0) { if (this.step < this.last && this.auto) { this.go(this.step + 1); if (this.blocked()) { this.pause(); this.onBlocked(); } } else this.pause(); }
+      return;
+    }
+    this.t += (dt * this.speed) / this.cur.dur;
+    if (this.t >= 1) { this.t = 1; if (this.step < this.last && this.auto) this.hold = 1.2; else this.pause(); }
+    this.onFrame();
+  }
+  render() { if (this.scene) this.stage.render(this.scene, this.step, this.t, this.st); }
+}
+
+/* ================= Molecular + cellular models for Blueprint Rescue ================= */
+/* Units: cell world in arbitrary "cell units"; molecular worlds in nanometres. */
+
+const BC = { A: "#ff4f7b", T: "#ffc21f", G: "#25c968", C: "#2a9dff", U: "#b46cff" };   // base colours (match lanes + legend)
+const BNAME = { A: "Adenine", T: "Thymine", G: "Guanine", C: "Cytosine", U: "Uracil" };
+const PAIR_DNA = { A: "T", T: "A", G: "C", C: "G" };
+const PAIR_RNA = { A: "U", T: "A", G: "C", C: "G" };   // DNA template base -> mRNA base
+const PURINE = { A: true, G: true };
+const HB = { A: 2, T: 2, U: 2, G: 3, C: 3 };          // hydrogen bonds per pair
+const MCOL = { phos: "#ff9d1a", oxy: "#ff5a3c", dsug: "#e6f4ff", rsug: "#ffd9f2", link: "#f4f8fc", mom: "#ff6aa6", dad: "#4b8cff" };
+const GEO = {};
+
+/* ---------- small helpers ---------- */
+function polyShape(cx, cy, r, n, rot = 0) {
+  const s = new THREE.Shape();
+  for (let k = 0; k < n; k++) { const a = rot + (k / n) * TAU; const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r; k ? s.lineTo(x, y) : s.moveTo(x, y); }
+  s.closePath(); return s;
+}
+function extrude(shape, depth = 0.07, bevel = 0.018) {
+  const g = new THREE.ExtrudeGeometry(shape, { depth, bevelEnabled: !LITE, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 1, curveSegments: 4 });
+  g.translate(0, 0, -depth / 2); return g;
+}
+/* base slab: lies along +X (0 -> 1 after normalising), width in Y, thin in Z (stacking axis) */
+function baseGeo(purine) {
+  const key = purine ? "pur" : "pyr"; if (GEO[key]) return GEO[key];
+  const parts = [];
+  const stem = new THREE.BoxGeometry(0.16, 0.07, 0.06); stem.translate(0.08, 0, 0); parts.push({ geo: stem });
+  let len;
+  if (purine) {   // 5-ring bonded to sugar (N9) fused to a 6-ring
+    parts.push({ geo: extrude(polyShape(0.27, 0, 0.13, 5, Math.PI)) });
+    parts.push({ geo: extrude(polyShape(0.5, 0, 0.155, 6, 0)) });
+    len = 0.67;
+  } else {        // single 6-ring (N1 to sugar)
+    parts.push({ geo: extrude(polyShape(0.3, 0, 0.155, 6, 0)) });
+    len = 0.47;
+  }
+  const g = mergeGeos(parts); g.deleteAttribute("color"); g.scale(1 / len, 1, 1); g.computeVertexNormals();
+  return (GEO[key] = g);
+}
+/* phosphate group: P with four O (vertex coloured) */
+function phosGeo(detail = 1) {
+  const key = "phos" + detail; if (GEO[key]) return GEO[key];
+  const big = new THREE.IcosahedronGeometry(0.15, detail), sm = new THREE.IcosahedronGeometry(0.095, detail);
+  const parts = [{ geo: big, color: MCOL.phos }];
+  const dirs = [V3(1, 1, 1), V3(-1, -1, 1), V3(-1, 1, -1), V3(1, -1, -1)];
+  if (detail > 0) for (const d of dirs) parts.push({ geo: sm, matrix: mat4(d.normalize().multiplyScalar(0.15)), color: MCOL.oxy });
+  return (GEO[key] = mergeGeos(parts));
+}
+/* sugar: pentagon ring with ring oxygen; ribose adds a 2'-OH bump */
+function sugarGeo(rna) {
+  const key = rna ? "rib" : "deox"; if (GEO[key]) return GEO[key];
+  const ring = extrude(polyShape(0, 0, 0.16, 5, Math.PI / 2), 0.06, 0.02);
+  const parts = [{ geo: ring, color: rna ? MCOL.rsug : MCOL.dsug }];
+  const o = new THREE.IcosahedronGeometry(0.055, LQ(1, 0)); parts.push({ geo: o, matrix: mat4(V3(0, 0.16, 0)), color: MCOL.oxy });
+  if (rna) { const oh = new THREE.IcosahedronGeometry(0.065, LQ(1, 0)); parts.push({ geo: oh, matrix: mat4(V3(-0.2, -0.17, 0.05)), color: "#ff3b6b" }); }
+  return (GEO[key] = mergeGeos(parts));
+}
+function linkGeo() { return GEO.link || (GEO.link = (() => { const g = new THREE.CylinderGeometry(0.045, 0.045, 1, LQ(6, 4), 1, LITE); g.translate(0, 0.5, 0); return g; })()); }
+
+const _m = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s = V3(), _v = V3(), _w = V3(), _x = V3(), _y = V3(), _z = V3();
+const ZERO_M = new THREE.Matrix4().makeScale(0, 0, 0);
+function setLink(mesh, i, a, b, vis) {
+  if (!vis) { mesh.setMatrixAt(i, ZERO_M); return; }
+  _v.subVectors(b, a); const L = _v.length(); if (L < 1e-5) { mesh.setMatrixAt(i, ZERO_M); return; }
+  _q.setFromUnitVectors(V3(0, 1, 0), _v.divideScalar(L)); _m.compose(a, _q, _s.set(1, L, 1)); mesh.setMatrixAt(i, _m);
+}
+function basisMatrix(pos, X, Zhint, sx, sy, sz) {
+  _x.copy(X).normalize(); _z.copy(Zhint).addScaledVector(_x, -_z.copy(Zhint).dot(_x)); if (_z.lengthSq() < 1e-6) _z.set(0, 0, 1).addScaledVector(_x, -_x.z);
+  _z.normalize(); _y.crossVectors(_z, _x);
+  _m.makeBasis(_x.multiplyScalar(sx), _y.multiplyScalar(sy), _z.multiplyScalar(sz)); _m.setPosition(pos); return _m;
+}
+
+/* ---------- Strand: instanced nucleotides (phosphate + sugar + base + backbone links) ---------- */
+class Strand {
+  constructor(cap, o = {}) {
+    this.cap = cap; this.rna = !!o.rna; this.group = new THREE.Group();
+    const det = LITE && cap > 1 ? 0 : o.detail ?? 1;
+    const mk = (geo, mat, n) => { const m = new THREE.InstancedMesh(geo, mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.frustumCulled = false; this.group.add(m); return m; };
+    this.P = mk(phosGeo(det), M("#ffffff", { vc: true, rough: 0.3, rimStr: 0.25, env: 0.7 }), cap);
+    this.S = mk(sugarGeo(this.rna), M("#ffffff", { vc: true, rough: 0.35, rimStr: 0.25, env: 0.7 }), cap);
+    const bm = M("#ffffff", { rough: 0.28, rimStr: 0.35, env: 0.8, physical: true, clearcoat: 0.8 });
+    this.bmat = bm;
+    this.pur = mk(baseGeo(true), bm, cap); this.pyr = mk(baseGeo(false), bm, cap);
+    this.L = mk(linkGeo(), M(MCOL.link, { rough: 0.4, rimStr: 0.2 }), cap * 2);
+    const white = new THREE.Color(1, 1, 1);
+    for (let i = 0; i < cap; i++) { this.pur.setColorAt(i, white); this.pyr.setColorAt(i, white); }
+    this.col = new THREE.Color();
+  }
+  /* nucs: [{base, P, S, tip, nrm, vis, link?, glow?}] ; pAfter: phosphate i links to sugar i+1 (else to sugar i-1) */
+  set(nucs, pAfter = false) {
+    const n = Math.min(nucs.length, this.cap);
+    for (let i = 0; i < this.cap; i++) {
+      const u = i < n ? nucs[i] : null;
+      if (!u || !u.vis) { this.P.setMatrixAt(i, ZERO_M); this.S.setMatrixAt(i, ZERO_M); this.pur.setMatrixAt(i, ZERO_M); this.pyr.setMatrixAt(i, ZERO_M); this.L.setMatrixAt(2 * i, ZERO_M); this.L.setMatrixAt(2 * i + 1, ZERO_M); continue; }
+      const sc = u.scale ?? 1;
+      _m.compose(u.P, _q.identity(), _s.set(sc, sc, sc)); this.P.setMatrixAt(i, _m);
+      _v.subVectors(u.tip, u.S);
+      const L = _v.length();
+      basisMatrix(u.S, _v.lengthSq() > 1e-8 ? _v : V3(1, 0, 0), u.nrm, sc, sc, sc); this.S.setMatrixAt(i, _m);
+      const pur = !!PURINE[u.base];
+      const mesh = pur ? this.pur : this.pyr, other = pur ? this.pyr : this.pur;
+      basisMatrix(u.S, _v.lengthSq() > 1e-8 ? _v : V3(1, 0, 0), u.nrm, Math.max(L, 0.01), sc * (pur ? 1.0 : 1.0), sc);
+      mesh.setMatrixAt(i, _m); other.setMatrixAt(i, ZERO_M);
+      this.col.set(BC[u.base] || "#ccc"); if (u.dim) this.col.lerp(new THREE.Color("#9fb3c4"), u.dim); if (u.glow) this.col.lerp(new THREE.Color("#ffffff"), u.glow * 0.55);
+      mesh.setColorAt(i, this.col);
+      setLink(this.L, 2 * i, u.P, u.S, u.link !== false);
+      const j = pAfter ? i + 1 : i - 1, w = nucs[j];
+      setLink(this.L, 2 * i + 1, u.P, w && w.vis && j < n ? w.S : u.P, !!(w && w.vis && u.link !== false && w.link !== false && !u.brk && j >= 0 && j < n));
+    }
+    for (const m of [this.P, this.S, this.pur, this.pyr, this.L]) m.instanceMatrix.needsUpdate = true;
+    this.pur.instanceColor.needsUpdate = true; this.pyr.instanceColor.needsUpdate = true;
+  }
+}
+
+/* ---------- Hydrogen bonds between paired bases ---------- */
+class Bonds {
+  constructor(cap) {
+    const g = new THREE.CylinderGeometry(0.022, 0.022, 1, 5, 1); g.rotateZ(Math.PI / 2);
+    this.mesh = new THREE.InstancedMesh(g, M("#ffffff", { emissive: "#bff3ff", ei: 0.6, rim: false }), cap * 3); this.mesh.frustumCulled = false; this.cap = cap;
+  }
+  set(list) { // list: [{a: tip1, b: tip2, n: 2|3, nrm, vis}]
+    let k = 0;
+    for (const p of list) {
+      if (!p || !p.vis) continue;
+      _w.subVectors(p.b, p.a); const L = _w.length(); if (L < 1e-4) continue;
+      const mid = _v.addVectors(p.a, p.b).multiplyScalar(0.5);
+      const side = V3().crossVectors(_w, p.nrm).normalize();
+      for (let j = 0; j < p.n; j++) {
+        const off = (j - (p.n - 1) / 2) * 0.095;
+        const pos = mid.clone().addScaledVector(side, off);
+        basisMatrix(pos, _w.clone(), p.nrm, L + 0.06, 1, 1); this.mesh.setMatrixAt(k++, _m);
+        if (k >= this.cap * 3) break;
+      }
+    }
+    for (let i = k; i < this.cap * 3; i++) this.mesh.setMatrixAt(i, ZERO_M);
+    this.mesh.instanceMatrix.needsUpdate = true;
+  }
+}
+
+/* ---------- Letter sprites ---------- */
+const LTEX = {};
+function letterTex(ch, ring) {
+  const key = ch + (ring || ""); if (LTEX[key]) return LTEX[key];
+  const t = canvasTex(128, 128, (x, w, h) => {
+    const g = x.createRadialGradient(w * 0.38, h * 0.3, 4, w / 2, h / 2, w / 2);
+    g.addColorStop(0, "#ffffff"); g.addColorStop(0.7, "#eef8ff"); g.addColorStop(1, "#cbe9fb");
+    x.fillStyle = g; x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 6, 0, TAU); x.fill();
+    x.lineWidth = 9; x.strokeStyle = ring || BC[ch] || "#0a6fae"; x.stroke();
+    x.fillStyle = "#0d3550"; x.font = "900 74px Nunito, Arial Black, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(ch, w / 2, h / 2 + 5);
+  });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.encoding = THREE.sRGBEncoding;
+  return (LTEX[key] = t);
+}
+function letterSprite(ch, size = 0.6) {
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: letterTex(ch), depthTest: false, transparent: true }));
+  s.scale.set(size, size, 1); s.renderOrder = 10; s.userData.ch = ch; return s;
+}
+function setSpriteLetter(s, ch) { if (s.userData.ch !== ch) { s.material.map = letterTex(ch); s.material.needsUpdate = true; s.userData.ch = ch; } }
+function textSprite(text, o = {}) {
+  const fs = o.size || 44, pad = 14; const c = document.createElement("canvas"); const x = c.getContext("2d");
+  x.font = `900 ${fs}px Nunito, Arial Black, sans-serif`; const tw = Math.ceil(x.measureText(text).width) + pad * 2;
+  c.width = tw; c.height = fs + pad * 2; x.font = `900 ${fs}px Nunito, Arial Black, sans-serif`;
+  if (o.bg !== false) { x.fillStyle = o.bg || "rgba(255,255,255,.92)"; const r = c.height / 2; x.beginPath(); x.moveTo(r, 0); x.lineTo(tw - r, 0); x.arc(tw - r, r, r, -Math.PI / 2, Math.PI / 2); x.lineTo(r, c.height); x.arc(r, r, r, Math.PI / 2, -Math.PI / 2); x.fill(); }
+  x.fillStyle = o.color || "#0d3550"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(text, tw / 2, c.height / 2 + 2);
+  const t = new THREE.CanvasTexture(c); t.encoding = THREE.sRGBEncoding;
+  const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: t, depthTest: o.depthTest ?? false, transparent: true }));
+  const h = o.h || 1; s.scale.set((h * c.width) / c.height, h, 1); s.renderOrder = 11; return s;
+}
+
+/* ---------- Duplex layout ---------- */
+/* Lays out a double strand along an axis. Each bp i gets centre c, frame T (axis), N, B and an angle.
+   top strand sits at angle a, bottom at a+delta (antiparallel). Returns nucleotide pose lists. */
+function duplexLayout(o) {
+  const n = o.n, top = [], bot = [], bonds = [];
+  const rS = o.rS ?? 0.72, rP = o.rP ?? 0.98, rise = o.rise ?? 0.34, delta = o.delta ?? Math.PI, face = o.face ?? 0, faceDir = o.faceDir || V3(0, 0, 1);
+  for (let i = 0; i < n; i++) {
+    const c = o.center(i), F = o.frame(i), a = o.angle(i);
+    const u1 = F.N.clone().multiplyScalar(Math.cos(a)).addScaledVector(F.B, Math.sin(a));
+    const u2 = F.N.clone().multiplyScalar(Math.cos(a + delta)).addScaledVector(F.B, Math.sin(a + delta));
+    const S1 = c.clone().addScaledVector(u1, rS), S2 = c.clone().addScaledVector(u2, rS);
+    const P1 = c.clone().addScaledVector(u1, rP).addScaledVector(F.T, -rise * 0.5), P2 = c.clone().addScaledVector(u2, rP).addScaledVector(F.T, rise * 0.5);
+    const b1 = o.seqTop ? o.seqTop[i] : null, b2 = o.seqBot ? o.seqBot[i] : null;
+    const chord = S1.distanceTo(S2), gap = 0.07;
+    const f1 = b1 ? (PURINE[b1] ? 0.57 : 0.43) : 0.5;
+    const tip1 = S1.clone().lerp(S2, f1 - gap / 2 / chord), tip2 = S1.clone().lerp(S2, f1 + gap / 2 / chord);
+    const nrm = F.T.clone().lerp(faceDir, face).normalize();
+    top.push({ base: b1, P: P1, S: S1, tip: tip1, nrm, vis: !!b1, u: u1, c });
+    bot.push({ base: b2, P: P2, S: S2, tip: tip2, nrm, vis: !!b2, u: u2, c });
+    bonds.push({ a: tip1, b: tip2, n: HB[b1 || "A"], nrm, vis: !!(b1 && b2) });
+  }
+  return { top, bot, bonds };
+}
+const straightFrame = { T: V3(1, 0, 0), N: V3(0, 1, 0), B: V3(0, 0, 1) };
+
+/* rigidly move a nucleotide (fly-in, explosions) */
+function moveNuc(u, off, rotAxis, rotAng, pivot) {
+  const q = new THREE.Quaternion().setFromAxisAngle(rotAxis, rotAng); const pv = pivot || u.S;
+  const tr = (p) => p.clone().sub(pv).applyQuaternion(q).add(pv).add(off);
+  return Object.assign({}, u, { P: tr(u.P), S: tr(u.S), tip: tr(u.tip), nrm: u.nrm.clone().applyQuaternion(q) });
+}
+
+/* ---------- DNA model: two strands + bonds + letters ---------- */
+class DNAModel {
+  constructor(cap, o = {}) {
+    this.group = new THREE.Group(); this.cap = cap;
+    this.top = new Strand(cap, { rna: false, detail: o.detail }); this.bot = new Strand(cap, { rna: !!o.botRNA, detail: o.detail });
+    this.group.add(this.top.group, this.bot.group);
+    if (o.bonds !== false) { this.bonds = new Bonds(cap); this.group.add(this.bonds.mesh); }
+  }
+  apply(lay) { this.top.set(lay.top, false); this.bot.set(lay.bot, true); if (this.bonds) this.bonds.set(lay.bonds); }
+}
+function smoothBlob(r, seed, lump, stretch, ws = 16, hs = 12) {
+  const g = new THREE.SphereGeometry(r, ws, hs); const p = g.attributes.position, rnd = mulberry(seed); const ph = [rnd() * 6, rnd() * 6, rnd() * 6];
+  for (let i = 0; i < p.count; i++) { const v = V3(p.getX(i), p.getY(i), p.getZ(i)); const n = v.clone().normalize();
+    const k = 1 + lump * (Math.sin(n.x * 3.1 + ph[0]) * Math.sin(n.y * 2.7 + ph[1]) + 0.6 * Math.sin(n.z * 4.3 + ph[2]));
+    v.copy(n.multiplyScalar(r * k)); v.x *= stretch[0]; v.y *= stretch[1]; v.z *= stretch[2]; p.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return g;
+}
+function scatterInstances(geo, mat, n, sampler, seed, scaleRange = [1, 1]) {
+  const mesh = new THREE.InstancedMesh(geo, mat, n); const rnd = mulberry(seed);
+  for (let i = 0; i < n; i++) { const p = sampler(rnd); const q = new THREE.Quaternion().setFromEuler(new THREE.Euler(rnd() * 6, rnd() * 6, rnd() * 6)); const s = lerp(scaleRange[0], scaleRange[1], rnd());
+    mesh.setMatrixAt(i, mat4(p, q, V3(s, s, s))); }
+  return mesh;
+}
+function fibSphere(n, i) { const y = 1 - (2 * (i + 0.5)) / n, r = Math.sqrt(1 - y * y), a = i * 2.399963; return V3(Math.cos(a) * r, y, Math.sin(a) * r); }
+
+/* ---------- Ambient bubbles (Aero) ---------- */
+function bubbleField(n, box, seed, color = "#e8fbff") {
+  n = LQ(n, Math.ceil(n / 3));
+  const geo = new THREE.SphereGeometry(1, LQ(20, 12), LQ(14, 8));
+  const mat = M(color, { physical: true, transparent: true, opacity: 0.22, rough: 0.05, clearcoat: 1, env: 1.2, rimStr: 0.9, rimPow: 2.2, depthWrite: false });
+  const mesh = new THREE.InstancedMesh(geo, mat, n); const rnd = mulberry(seed); const data = [];
+  for (let i = 0; i < n; i++) data.push({ p: V3(lerp(box[0], box[1], rnd()), lerp(box[2], box[3], rnd()), lerp(box[4], box[5], rnd())), s: lerp(0.4, 1.6, rnd()) * (box[6] || 1), v: lerp(0.3, 1, rnd()), ph: rnd() * 6 });
+  mesh.userData = { data, box }; mesh.frustumCulled = false;
+  mesh.tick = (T) => {
+    for (let i = 0; i < n; i++) { const d = data[i]; const h = box[3] - box[2]; let y = d.p.y + T * d.v * (box[7] || 1); y = box[2] + ((((y - box[2]) % h) + h) % h);
+      _m.compose(V3(d.p.x + Math.sin(T * 0.5 + d.ph) * d.s * 0.5, y, d.p.z), _q.identity(), _s.set(d.s, d.s, d.s)); mesh.setMatrixAt(i, _m); }
+    mesh.instanceMatrix.needsUpdate = true;
+  };
+  mesh.tick(0); return mesh;
+}
+/* glow sprite (additive) */
+function glowTex(col = "#ffffff") {
+  const key = "glow" + col; if (LTEX[key]) return LTEX[key];
+  const t = canvasTex(128, 128, (x, w, h) => { const g = x.createRadialGradient(w / 2, h / 2, 0, w / 2, h / 2, w / 2); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(0.25, col); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return (LTEX[key] = t);
+}
+function glowSprite(col, size) { const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: glowTex(col), blending: THREE.AdditiveBlending, depthWrite: false, transparent: true })); s.scale.set(size, size, 1); return s; }
+
+/* ================= Audio: synthesized SFX + original procedural music (WebAudio) ================= */
+const SND = {
+  ctx: null, master: null, music: null, sfx: null, muted: false, noise: null,
+  init() {
+    if (this.ctx) { if (this.ctx.state === "suspended") this.ctx.resume(); return; }
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch (e) {}   // iOS: play even with the ringer switch on silent
+    this.ctx = new AC();
+    this.master = this.ctx.createGain(); this.master.gain.value = this.muted ? 0 : 0.8;
+    const comp = this.ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 3;
+    this.master.connect(comp); comp.connect(this.ctx.destination);
+    this.music = this.ctx.createGain(); this.music.gain.value = 0.55; this.music.connect(this.master);
+    this.sfx = this.ctx.createGain(); this.sfx.gain.value = 0.7; this.sfx.connect(this.master);
+    const len = this.ctx.sampleRate; const b = this.ctx.createBuffer(1, len, this.ctx.sampleRate); const d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1; this.noise = b;
+    // light reverb for sparkle
+    this.verb = this.ctx.createConvolver(); const ir = this.ctx.createBuffer(2, this.ctx.sampleRate * 1.6, this.ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const ch = ir.getChannelData(c); for (let i = 0; i < ch.length; i++) ch[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / ch.length, 3); }
+    this.verb.buffer = ir; const vg = this.ctx.createGain(); vg.gain.value = 0.25; this.verb.connect(vg); vg.connect(this.master);
+  },
+  /* distorted "electric guitar" bus for the 80s round */
+  guitarBus() {
+    if (this._gtr || !this.ctx) return this._gtr;
+    const c = this.ctx, ws = c.createWaveShaper(), n = 1024, curve = new Float32Array(n);
+    for (let i = 0; i < n; i++) { const x = (i / (n - 1)) * 2 - 1; curve[i] = Math.tanh(x * 6) * 0.9; }
+    ws.curve = curve; ws.oversample = "2x";
+    const pre = c.createGain(); pre.gain.value = 2.2; const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 3400; lp.Q.value = 0.9;
+    const hp = c.createBiquadFilter(); hp.type = "highpass"; hp.frequency.value = 90;
+    const post = c.createGain(); post.gain.value = 0.32;
+    pre.connect(ws); ws.connect(hp); hp.connect(lp); lp.connect(post); post.connect(this.music);
+    return (this._gtr = pre);
+  },
+  setMuted(m) { this.muted = m; if (this.master) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.ctx.currentTime, 0.05); },
+  get t() { return this.ctx ? this.ctx.currentTime : performance.now() / 1000; },
+  mtof(m) { return 440 * Math.pow(2, (m - 69) / 12); },
+  tone(o) {
+    if (!this.ctx) return; const c = this.ctx, t = o.at ?? c.currentTime;
+    const osc = c.createOscillator(); osc.type = o.type || "sine"; osc.frequency.setValueAtTime(o.f, t);
+    if (o.f2) osc.frequency.exponentialRampToValueAtTime(o.f2, t + (o.slide || o.dur));
+    if (o.detune) osc.detune.value = o.detune;
+    const g = c.createGain(); const v = o.vol ?? 0.3, a = o.a ?? 0.005, dur = o.dur ?? 0.3;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    let node = osc; if (o.lp) { const f = c.createBiquadFilter(); f.type = "lowpass"; f.Q.value = o.q || 0.7; f.frequency.setValueAtTime(o.lp, t); if (o.lp2) f.frequency.exponentialRampToValueAtTime(o.lp2, t + dur * (o.lpT || 0.7)); osc.connect(f); node = f; }
+    node.connect(g); g.connect(o.bus || this.sfx); if (o.verb) g.connect(this.verb);
+    osc.start(t); osc.stop(t + dur + 0.05);
+  },
+  noiseHit(o) {
+    if (!this.ctx) return; const c = this.ctx, t = o.at ?? c.currentTime;
+    const s = c.createBufferSource(); s.buffer = this.noise; const f = c.createBiquadFilter(); f.type = o.ft || "highpass"; f.frequency.value = o.f || 6000; f.Q.value = o.q || 0.8;
+    const g = c.createGain(); g.gain.setValueAtTime(o.vol ?? 0.2, t); g.gain.exponentialRampToValueAtTime(0.0001, t + (o.dur || 0.08));
+    s.connect(f); f.connect(g); g.connect(o.bus || this.sfx); s.start(t, Math.random() * 0.5); s.stop(t + (o.dur || 0.08) + 0.02);
+  },
+  /* ---- interface sounds ---- */
+  click() { this.tone({ f: 1400, f2: 900, dur: 0.06, vol: 0.12, type: "triangle" }); },
+  correct() { [0, 0.08, 0.16].forEach((d, i) => this.tone({ f: this.mtof([76, 81, 88][i]), at: this.t + d, dur: 0.5, vol: 0.2, type: "sine", verb: true })); },
+  wrong() { this.tone({ f: 220, f2: 150, dur: 0.28, vol: 0.18, type: "triangle", lp: 900 }); },
+  key(ok) { ok ? this.tone({ f: 1200, dur: 0.07, vol: 0.12, type: "sine", verb: true }) : this.wrong(); },
+  snap(i = 0) { this.tone({ f: this.mtof(72 + [0, 4, 7, 12, 16, 19, 24][i % 7]), dur: 0.35, vol: 0.16, type: "sine", verb: true }); this.noiseHit({ f: 3000, dur: 0.03, vol: 0.08 }); },
+  whoosh(dur = 1.2) { if (!this.ctx) return; const c = this.ctx, t = c.currentTime; const s = c.createBufferSource(); s.buffer = this.noise; s.loop = true;
+    const f = c.createBiquadFilter(); f.type = "bandpass"; f.Q.value = 1.2; f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2500, t + dur * 0.6); f.frequency.exponentialRampToValueAtTime(400, t + dur);
+    const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.25, t + dur * 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    s.connect(f); f.connect(g); g.connect(this.sfx); s.start(t); s.stop(t + dur + 0.1); },
+  sparkle() { for (let i = 0; i < 6; i++) this.tone({ f: this.mtof(84 + [0, 4, 7, 11, 14, 19][i]), at: this.t + i * 0.05, dur: 0.4, vol: 0.07, verb: true }); },
+  alarm() { for (let i = 0; i < 4; i++) { this.tone({ f: 880, f2: 660, at: this.t + i * 0.42, dur: 0.38, vol: 0.12, type: "square", lp: 2200 }); } },
+  boom() { if (!this.ctx) return; this.tone({ f: 120, f2: 30, dur: 1.4, vol: 0.6, type: "sine" }); this.noiseHit({ ft: "lowpass", f: 900, dur: 1.6, vol: 0.5 }); this.noiseHit({ f: 4000, dur: 0.5, vol: 0.2 }); },
+  zap() { this.tone({ f: 3000, f2: 200, dur: 0.35, vol: 0.12, type: "sawtooth", lp: 5000 }); },
+  fanfare() { const n = [67, 72, 76, 79, 84]; n.forEach((m, i) => this.tone({ f: this.mtof(m), at: this.t + i * 0.11, dur: 0.7, vol: 0.16, type: "triangle", verb: true })); },
+};
+
+/* =====================================================================
+   DNA Lysis Lab (Mr. Almond, Forensic Science)
+   Y2K utopian scholastic theme on the Blueprint Rescue engine
+   ===================================================================== */
+const ICON = {
+  sound: '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M3 8h3l4-4v12l-4-4H3z" fill="currentColor"/><path d="M13 6.5a5 5 0 010 7M15.5 4a8.5 8.5 0 010 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+  mute: '<svg viewBox="0 0 20 20" width="20" height="20"><path d="M3 8h3l4-4v12l-4-4H3z" fill="currentColor"/><path d="M13 7l5 6M18 7l-5 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>',
+};
+SND.pour = function (dur = 1.2) { if (!this.ctx) return; const c = this.ctx, t = c.currentTime, s = c.createBufferSource(); s.buffer = this.noise; s.loop = true;
+  const f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = 900; f.Q.value = 0.8; const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.15); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(this.sfx); s.start(t); s.stop(t + dur + 0.1); };
+SND.tick = function () { this.tone({ f: 1800, dur: 0.03, vol: 0.05, type: "square", lp: 3000 }); };
+
+/* ---------------- state ---------------- */
+const STAGES = [null, { n: 1, title: "Cell Collection" }, { n: 2, title: "Lysis Solution" }, { n: 3, title: "Precipitation of DNA" }, { n: 4, title: "Discussion Questions" }];
+const ITEMS = [
+  ["safe", "Safety check"], ["water", "Step 3: amount of distilled water"], ["soap", "Step 4: amount of dish soap"], ["salt", "Step 5: amount of salt"],
+  ["cold", "Step 7: which alcohol to use"], ["pour", "Step 7: how to add the alcohol"], ["wait", "Step 8: stir while waiting?"], ["where", "Step 9: where the DNA appears"],
+].map(([id, label]) => ({ id, label }));
+const QUESTIONS = [
+  { id: "d1", q: "What role does the soap play in this experiment?", starter: "The soap's job in this experiment is to", bank: ["lipids (fats)", "cell membrane", "nuclear membrane", "break open", "release the DNA"] },
+  { id: "d2", q: "Why is salt added to the mixture? How does it help extract DNA?", starter: "Salt is added because", bank: ["positive ions (Na⁺)", "negative charge", "DNA backbone", "clump together", "proteins"] },
+  { id: "d3", q: "Why must the isopropyl alcohol be chilled before its use in the experiment?", starter: "The alcohol must be chilled because", bank: ["doesn't dissolve", "precipitate", "more DNA", "enzymes", "slows down"] },
+  { id: "d4", q: "What did the DNA look like once it was extracted, and how does its appearance compare to what you expected?", starter: "Once it was extracted, the DNA looked like", bank: ["white", "stringy", "cloudy", "clump", "thousands of cells", "double helix"] },
+  { id: "d5", q: "How do you think this method of DNA extraction compares to those used in professional crime or medical labs?", starter: "Compared to professional crime or medical labs, this method", bank: ["kits", "purer", "contamination", "tiny samples", "machines", "PCR"] },
+];
+const G = { name: "", period: "", stage: 0, steps: 0, items: {}, answers: {}, practice: false };
+const SAVE_KEY = "dnaLysisLab.v1";
+const stage = new Stage($("#stage"));
+const worlds = {};
+let cur = null, frameFn = null, anim = null, T = 0, last = performance.now(), skipReq = false;
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function save() { if (G.practice) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(G)); } catch (e) {} }
+function setNote(t) { const n = $("#scaleNote"); n.hidden = !t; if (t) n.textContent = t; }
+function setStage(n) {
+  G.stage = n; $("#stgSmall").textContent = n <= 3 ? `Stage ${n} of 3` : "Wrap-up"; $("#stgTitle").textContent = STAGES[n].title;
+  $("#proc").hidden = n > 3; save();
+}
+function tick(n) { G.steps = Math.max(G.steps, n); document.querySelectorAll(".proc li").forEach((li) => { const k = +li.dataset.n; li.className = k <= G.steps ? "done" : k === G.steps + 1 ? "cur" : ""; }); SND.snap(n % 7); save(); }
+function record(id, tries, ans) { if (G.items[id]) return; G.items[id] = { tries, first: tries <= 1, ans: String(ans ?? "") }; save(); }
+
+/* ---------------- timeline ---------------- */
+const WORLD_BUILDERS = {};
+function useWorld(name) {
+  if (!worlds[name]) { worlds[name] = WORLD_BUILDERS[name](); stage.scene.add(worlds[name].root); }
+  for (const k in worlds) worlds[k].root.visible = k === name;
+  cur = worlds[name]; stage.labels.clear(); stage.resetOrbit();
+  stage.scene.background = cur.bgTex; stage.scene.fog = cur.fog || null;
+  return cur;
+}
+function beat(dur, fn, o = {}) { return new Promise((res) => { anim = { t: 0, dur: REDUCED && o.cine !== false ? dur * 0.6 : dur, fn, res, skippable: o.skip !== false }; $("#skipBtn").hidden = !anim.skippable; }); }
+function hold(fn) { anim = null; frameFn = fn; $("#skipBtn").hidden = true; }
+const sleep = (s) => { const f = frameFn || (() => ({})); return beat(s, (u, TT) => f(TT), { skip: false }); };
+const cap = $("#caption"), capText = $("#capText"), acts = $("#acts");
+function say(html) { capText.innerHTML = html || ""; cap.hidden = !html; acts.innerHTML = ""; }
+/* buttons in the caption; resolves with the key pressed */
+function choose(btns) {
+  return new Promise((res) => {
+    acts.innerHTML = ""; cap.hidden = false;
+    btns.forEach((b) => { const el = document.createElement("button"); el.className = "btn " + (b.cls || ""); el.innerHTML = b.label; el.onclick = () => { SND.click(); acts.innerHTML = ""; res(b.key); }; acts.appendChild(el); });
+    acts.firstChild.focus({ preventScroll: true });
+    if (window.__auto) setTimeout(() => acts.firstChild && acts.firstChild.click(), window.__autoDelay || 30);
+  });
+}
+const cont = (label = "Continue ▸") => choose([{ key: 1, label }]);
+/* press-and-hold action: holds for `need` sim-seconds (shown on the timer) */
+function holdAction(label, need, real, onProgress, tip) {
+  return new Promise((res) => {
+    acts.innerHTML = ""; cap.hidden = false;
+    const el = document.createElement("button"); el.className = "btn hold cyan"; el.innerHTML = `<i></i><span>${label}</span>`; acts.appendChild(el);
+    const bar = el.querySelector("i"), timer = $("#timer"); let p = 0, down = false, done = false, warned = false;
+    const start = (e) => { if (e) e.preventDefault(); down = true; SND.init(); }; const stop = () => { if (down && !done && p > 0.05 && !warned) { warned = true; capText.innerHTML = tip; } down = false; };
+    el.addEventListener("pointerdown", start); window.addEventListener("pointerup", stop); el.addEventListener("pointerleave", stop);
+    el.addEventListener("keydown", (e) => { if (e.key === " " || e.key === "Enter") start(e); }); el.addEventListener("keyup", stop);
+    timer.hidden = false;
+    const loopH = () => {
+      if (done) return;
+      if (down) p = Math.min(1, p + 1 / 60 / real);
+      bar.style.width = p * 100 + "%"; timer.textContent = `0:${String(Math.round(p * need)).padStart(2, "0")} / 0:${need}`; onProgress(p, down);
+      if (p >= 1) { done = true; window.removeEventListener("pointerup", stop); timer.hidden = true; SND.correct(); setTimeout(() => res(), 300); return; }
+      requestAnimationFrame(loopH);
+    };
+    loopH();
+    if (window.__auto) down = true;
+  });
+}
+/* sped-up wait with the procedure timer */
+async function waitTimer(sec, realSec, draw) {
+  const timer = $("#timer"); timer.hidden = false; let lastS = -1;
+  await beat(realSec, (u, TT) => { const left = Math.ceil(sec * (1 - u)); if (left !== lastS) { lastS = left; timer.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`; if (left % 15 === 0) SND.tick(); } return draw(u, TT); });
+  timer.hidden = true;
+}
+
+/* ---------------- checkpoints ---------------- */
+const quiz = $("#quiz");
+function ask(q) {
+  return new Promise((res) => {
+    let tries = 0; quiz.hidden = false; quiz.classList.toggle("low", !!q.low); SND.sparkle();
+    $("#quizTag").textContent = q.tag || "Checkpoint"; $("#quizQ").innerHTML = q.q; $("#quizHint").hidden = true; $("#quizAfter").hidden = true; $("#quizNext").hidden = true;
+    const box = $("#quizOpts"); box.innerHTML = ""; quiz.dataset.done = "0";
+    q.opts.forEach((o, i) => { const b = document.createElement("button"); b.className = "opt"; b.innerHTML = `<span class="k">${"ABCD"[i]}</span><span>${o}</span>`; b.onclick = () => pick(i, b); box.appendChild(b); });
+    const pick = (i, b) => {
+      if (b.disabled || quiz.dataset.done === "1") return; tries++;
+      if (i === q.a) {
+        quiz.dataset.done = "1"; b.classList.add("right"); SND.correct(); if (q.id) record(q.id, tries, q.opts[i].replace(/<[^>]+>/g, ""));
+        $("#quizAfter").innerHTML = `<b>${tries === 1 ? "Correct!" : "You got it!"}</b> ${q.after}`; $("#quizAfter").hidden = false;
+        box.querySelectorAll("button").forEach((x) => (x.disabled = true));
+        const nx = $("#quizNext"); nx.hidden = false; nx.focus({ preventScroll: true }); nx.onclick = () => { quiz.hidden = true; SND.click(); res(); };
+      } else { b.classList.add("wrong"); b.disabled = true; SND.wrong(); const h = $("#quizHint"); h.innerHTML = `<b>Not quite.</b> ${q.why[i]}`; h.hidden = false; h.classList.remove("shake"); void h.offsetWidth; h.classList.add("shake"); }
+    };
+    if (window.__auto) setTimeout(() => { if (window.__autoWrong) pick((q.a + 1) % q.opts.length, box.children[(q.a + 1) % q.opts.length]); pick(q.a, box.children[q.a]); setTimeout(() => $("#quizNext").click(), 40); }, window.__autoDelay || 30);
+  });
+}
+/* amount / item picker cards */
+function picker(o) {
+  return new Promise((res) => {
+    const t = $("#task"); t.hidden = false; t.classList.toggle("low", true); SND.sparkle();
+    $("#taskWin").className = "win ice wide";
+    $("#taskWin").innerHTML = `<span class="wtag">Step ${o.step}</span><p class="qtext">${o.q}</p><div class="picks">${o.opts.map((x, i) => `<button class="pick" data-i="${i}"><span class="ic">${x.ic}</span>${x.label}<small>${x.sub || ""}</small></button>`).join("")}</div>
+      <div class="hintbox" id="pkH" hidden></div><div class="winfoot"><button class="btn" id="pkN" hidden>Continue &#9656;</button></div>`;
+    let tries = 0, done = false;
+    t.querySelectorAll(".pick").forEach((b) => (b.onclick = () => {
+      if (done || b.disabled) return; tries++; const i = +b.dataset.i;
+      if (i === o.a) { done = true; b.classList.add("right"); SND.correct(); record(o.id, tries, o.opts[i].label.replace(/<[^>]+>/g, "")); const h = $("#pkH"); h.className = "afterbox"; h.innerHTML = `<b>${tries === 1 ? "Correct!" : "You got it!"}</b> ${o.after}`; h.hidden = false; $("#pkN").hidden = false; $("#pkN").onclick = () => { t.hidden = true; SND.click(); res(); }; }
+      else { b.classList.add("wrong"); b.disabled = true; SND.wrong(); const h = $("#pkH"); h.className = "hintbox"; h.innerHTML = `<b>Not quite.</b> ${o.why[i]}`; h.hidden = false; }
+    }));
+    if (window.__auto) setTimeout(() => { const ps = t.querySelectorAll(".pick"); if (window.__autoWrong) ps[(o.a + 1) % 3].click(); ps[o.a].click(); setTimeout(() => $("#pkN").click(), 40); }, window.__autoDelay || 30);
+  });
+}
+/* discussion question: sentence starter + word bank */
+function write(q, n) {
+  return new Promise((res) => {
+    const t = $("#task"); t.hidden = false; t.classList.remove("low"); SND.sparkle(); $("#taskWin").className = "win ice wide";
+    $("#taskWin").innerHTML = `<span class="wtag">Discussion question ${n} of 5</span><p class="wprompt">${n} · ${q.q}</p>
+      <div class="wbank"><b>Word bank</b>${q.bank.map((w) => `<button class="chip" data-w="${esc(w)}">${w}</button>`).join("")}</div>
+      <div class="wbox"><div class="starter">${q.starter}</div><textarea id="wT" spellcheck="true" placeholder="finish the sentence in your own words…"></textarea></div>
+      <div class="wmeta"><span id="wC">0 words</span><span>Use a complete sentence.</span></div><div class="hintbox" id="wH" hidden></div>
+      <div class="winfoot"><button class="btn" id="wS">Save my answer &#9656;</button></div>`;
+    const ta = $("#wT"); if (G.answers[q.id]) ta.value = G.answers[q.id];
+    const count = () => { const k = ta.value.trim() ? ta.value.trim().split(/\s+/).length : 0; $("#wC").textContent = k + (k === 1 ? " word" : " words"); return k; };
+    ta.addEventListener("input", count); count();
+    t.querySelectorAll("[data-w]").forEach((b) => (b.onclick = () => { const s = ta.selectionStart ?? ta.value.length; ta.value = ta.value.slice(0, s) + (s && !/\s$/.test(ta.value.slice(0, s)) ? " " : "") + b.dataset.w + " " + ta.value.slice(s); ta.focus(); count(); SND.click(); }));
+    $("#wS").onclick = () => {
+      if (count() < 5) { const h = $("#wH"); h.innerHTML = "Finish the sentence with at least 5 words."; h.hidden = false; SND.wrong(); return; }
+      G.answers[q.id] = ta.value.trim(); save(); SND.correct(); t.hidden = true; res();
+    };
+    if (window.__auto) setTimeout(() => { ta.value = "this is an automatic test answer for the question"; $("#wS").click(); }, window.__autoDelay || 30);
+  });
+}
+
+/* ---------------- loop ---------------- */
+function flash(dur = 0.6) { const f = $("#flash"); f.style.transition = "none"; f.style.opacity = 1; void f.offsetWidth; f.style.transition = `opacity ${dur}s ease`; f.style.opacity = 0; }
+async function whiteOut(fn) { const f = $("#flash"); f.style.transition = "opacity .4s ease"; f.style.opacity = 1; SND.whoosh(0.9); await sleep(0.45); fn(); await new Promise((r) => requestAnimationFrame(() => r())); f.style.opacity = 0; }
+function loop(now) { const dt = Math.min(0.05, (now - last) / 1000) * (window.__speed || 1); last = now; frame(dt); requestAnimationFrame(loop); }
+function frame(dt) {
+  T += dt;
+  if (anim) { if (skipReq && anim.skippable) anim.t = anim.dur; skipReq = false; anim.t += dt; const u = clamp(anim.t / anim.dur), a = anim; frameFn = (TT) => a.fn(u, TT);
+    if (u >= 1) { anim = null; $("#skipBtn").hidden = true; const f = a.fn; frameFn = (TT) => f(1, TT); a.res(); } }
+  if (cur) {
+    if (cur.tick) cur.tick(dt, T);
+    const out = (frameFn && frameFn(T)) || {};
+    if (out.cam) { const c = Object.assign({}, out.cam); const asp = stage.w / stage.h; if (asp < 1.45) c.fov = Math.min(100, (2 * Math.atan(Math.tan(((c.fov || 40) * Math.PI) / 360) * (1.6 / asp)) * 180) / Math.PI); stage.setCam(c); }
+    stage.renderer.render(stage.scene, stage.camera); stage.labels.update(out.labels || [], stage.camera, stage.w, stage.h);
+  }
+}
+const L = (key, text, at, side, y, a = 1) => ({ key, text, at, side, y, a });
+
+/* =====================================================================
+   Worlds: Y2K lab (sunset, neon grid, chrome) and the micro view (inside the cup)
+   ===================================================================== */
+function y2kBackground(stops) {
+  const t = canvasTex(8, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); stops.forEach(([p, c]) => g.addColorStop(p, c)); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; t.encoding = THREE.sRGBEncoding; return t;
+}
+function chromeMat(tint) {
+  const key = "chrome" + (tint || ""); if (TEX[key]) return TEX[key];
+  const tex = canvasTex(256, 256, (x, w, h) => {
+    x.fillStyle = "#1a0a33"; x.fillRect(0, 0, w, h);
+    x.save(); x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 1, 0, TAU); x.clip();
+    const g = x.createLinearGradient(0, 0, 0, h);
+    g.addColorStop(0, "#fff6fc"); g.addColorStop(0.28, tint || "#ffb3e6"); g.addColorStop(0.47, "#ff9a4a"); g.addColorStop(0.5, "#ffe7a0"); g.addColorStop(0.52, "#2a0e4a"); g.addColorStop(0.75, "#5d2a91"); g.addColorStop(1, "#ff6fd0");
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.strokeStyle = "rgba(255,111,216,.55)"; x.lineWidth = 2; for (let i = 0; i < 6; i++) { x.beginPath(); x.moveTo(0, h * 0.56 + i * i * 4); x.lineTo(w, h * 0.56 + i * i * 4); x.stroke(); }
+    const s = x.createRadialGradient(w * 0.34, h * 0.26, 2, w * 0.34, h * 0.26, w * 0.2); s.addColorStop(0, "rgba(255,255,255,1)"); s.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = s; x.fillRect(0, 0, w, h);
+    x.restore();
+  });
+  tex.encoding = THREE.sRGBEncoding;
+  return (TEX[key] = new THREE.MeshMatcapMaterial({ matcap: tex }));
+}
+function sunMesh() {
+  const tex = canvasTex(512, 512, (x, w, h) => {
+    x.clearRect(0, 0, w, h); x.save(); x.beginPath(); x.arc(w / 2, h / 2, w / 2 - 2, 0, TAU); x.clip();
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#fff3a6"); g.addColorStop(0.5, "#ffb04a"); g.addColorStop(1, "#ff3f9a"); x.fillStyle = g; x.fillRect(0, 0, w, h);
+    x.globalCompositeOperation = "destination-out"; for (let i = 0; i < 8; i++) { const y = h * 0.55 + i * i * 3.6 + i * 10, th = 3 + i * 2.2; x.fillRect(0, y, w, th); }
+    x.restore();
+  });
+  tex.encoding = THREE.sRGBEncoding;
+  return new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, fog: false }));
+}
+function gridFloor(col = "#ff4fd8", bg = "#2a0e4a") {
+  const tex = canvasTex(128, 128, (x, w, h) => { x.fillStyle = bg; x.fillRect(0, 0, w, h); x.strokeStyle = col; x.lineWidth = 4; x.strokeRect(0, 0, w, h); x.globalAlpha = 0.35; x.lineWidth = 10; x.strokeRect(0, 0, w, h); });
+  tex.repeat.set(80, 80); tex.encoding = THREE.sRGBEncoding; tex.anisotropy = 8;
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshBasicMaterial({ map: tex }));
+  m.rotation.x = -Math.PI / 2; return m;
+}
+function tag(text, o = {}) { const s = textSprite(text, Object.assign({ h: 0.55, color: "#1d2a8a", bg: "rgba(255,255,255,.95)" }, o)); return s; }
+
+/* ================= LAB WORLD ================= */
+const CUP_H = 4.6, CUP_R0 = 1.5, CUP_R1 = 2.0;
+const cupR = (y) => CUP_R0 + (CUP_R1 - CUP_R0) * (y / CUP_H);
+const LV = { water: 1.25, soap: 1.38, alc: 2.62 };   // liquid heights: 10 mL water, +1 mL soap, +10 mL alcohol
+function frustum(y0, y1, inset = 0.07) { const g = new THREE.CylinderGeometry(cupR(y1) - inset, cupR(y0) - inset, Math.max(0.001, y1 - y0), 40, 1); g.translate(0, (y0 + y1) / 2, 0); return g; }
+WORLD_BUILDERS.lab = () => {
+  const root = new THREE.Group(), W = { root };
+  W.bgTex = y2kBackground([[0, "#1b1650"], [0.32, "#5a1f8a"], [0.52, "#c2378a"], [0.66, "#ff8a3c"], [0.72, "#ffd27a"], [1, "#ffd27a"]]);
+  W.fog = new THREE.Fog("#7a2a88", 60, 260);
+  W.sun = sunMesh(); W.sun.position.set(0, 16, -200); W.sun.scale.setScalar(110); root.add(W.sun);
+  W.floor = gridFloor(); W.floor.position.y = -2; root.add(W.floor);
+  const chrome = chromeMat(), chromeB = chromeMat("#9fe8ff");
+  // floating chrome orbs
+  W.orbs = []; [[-22, 9, -18, 2.6], [24, 12, -26, 3.4], [-30, 16, -40, 4], [16, 5, -12, 1.2], [34, 7, -14, 1.8]].forEach(([x, y, z, r], i) => { const o = new THREE.Mesh(new THREE.SphereGeometry(r, 32, 20), i % 2 ? chromeB : chrome); o.position.set(x, y, z); o.userData.y = y; root.add(o); W.orbs.push(o); });
+  // chrome pedestal with a white glossy top
+  const ped = new THREE.Mesh(new THREE.CylinderGeometry(10.5, 11, 2, 64), chrome); ped.position.y = -1; root.add(ped);
+  const top = new THREE.Mesh(new THREE.CylinderGeometry(10.2, 10.2, 0.08, 64), M("#ffffff", { rough: 0.2, rimStr: 0.2 })); top.position.y = 0.02; root.add(top);
+  const rim = new THREE.Mesh(new THREE.TorusGeometry(10.35, 0.12, 8, 80), new THREE.MeshBasicMaterial({ color: "#ff6fd0" })); rim.rotation.x = Math.PI / 2; rim.position.y = 0.04; root.add(rim);
+  // the clear plastic cup
+  const prof = []; for (let i = 0; i <= 12; i++) { const y = (i / 12) * CUP_H; prof.push(new THREE.Vector2(cupR(y), y)); } prof.unshift(new THREE.Vector2(0, 0.02));
+  W.cup = new THREE.Group(); root.add(W.cup);
+  W.cup.add(new THREE.Mesh(new THREE.LatheGeometry(prof, 48), M("#e9f4ff", { transparent: true, opacity: 0.22, depthWrite: false, side: THREE.DoubleSide, rimStr: 0.9, rimColor: "#ffffff" })));
+  const lip = new THREE.Mesh(new THREE.TorusGeometry(CUP_R1, 0.05, 8, 48), M("#ffffff", { transparent: true, opacity: 0.6 })); lip.rotation.x = Math.PI / 2; lip.position.y = CUP_H; W.cup.add(lip);
+  W.waterM = M("#9fdcff", { transparent: true, opacity: 0.42, depthWrite: false, rimStr: 0.4 });
+  W.alcM = M("#f6f0ff", { transparent: true, opacity: 0.28, depthWrite: false, rimStr: 0.5 });
+  W.water = new THREE.Mesh(frustum(0.04, LV.water), W.waterM); W.cup.add(W.water);
+  W.alc = new THREE.Mesh(frustum(LV.soap, LV.soap + 0.01), W.alcM); W.alc.visible = false; W.cup.add(W.alc);
+  W.lvl = { w: LV.water, a: 0 };
+  // cheek cells suspended in the water (tiny white flecks)
+  const rnd = mulberry(3);
+  W.cells = scatterInstances(new THREE.IcosahedronGeometry(0.045, 0), M("#ffffff", { emissive: "#ffffff", ei: 0.4, rim: false }), 90, (r) => { const y = 0.15 + r() * 1.0, a = r() * TAU, rr = Math.sqrt(r()) * (cupR(y) - 0.25); return V3(Math.cos(a) * rr, y, Math.sin(a) * rr); }, 4, [0.7, 1.4]);
+  W.cells.visible = false; W.cup.add(W.cells);
+  // DNA: white stringy strands at the alcohol / water boundary
+  W.dna = new THREE.Group(); W.cup.add(W.dna);
+  const dm = M("#ffffff", { emissive: "#ffffff", ei: 0.35, transparent: true, opacity: 0.9, rimStr: 0.6 });
+  for (let s = 0; s < 9; s++) { const pts = []; let p = V3((rnd() - 0.5) * 1.6, LV.soap + 0.05, (rnd() - 0.5) * 1.6); for (let i = 0; i < 9; i++) { pts.push(p.clone()); p = p.clone().add(V3((rnd() - 0.5) * 0.5, (rnd() - 0.35) * 0.09, (rnd() - 0.5) * 0.5)); p.y = clamp(p.y, LV.soap - 0.05, LV.soap + 0.35); }
+    W.dna.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 40, 0.028 + rnd() * 0.025, 5, false), dm)); }
+  W.dna.visible = false; W.dnaM = dm;
+  // chrome mannequin bust (stands in for "you")
+  const bust = new THREE.Group(); bust.position.set(-9.5, 0, -5.5); bust.rotation.y = 0.75; root.add(bust); W.bust = bust;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(1.55, 40, 28), chrome); head.scale.set(0.86, 1.12, 0.96); head.position.y = 5.5; bust.add(head);
+  const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.65, 1.3, 24), chrome); neck.position.y = 4.0; bust.add(neck);
+  const sh = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), chrome); sh.scale.set(2.5, 1.0, 1.25); sh.position.y = 2.8; bust.add(sh);
+  const base = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.4, 1.8, 24), chrome); base.position.y = 0.9; bust.add(base);
+  const mouth = new THREE.Mesh(new THREE.SphereGeometry(0.34, 20, 12), M("#5a1240", { rim: false })); mouth.scale.set(1, 0.42, 0.4); mouth.position.set(0, 4.95, 1.34); bust.add(mouth);
+  W.mouth = mouth;
+  // props
+  const mk = (geo, mat, x, y, z) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); return m; };
+  // rinse cup (water to rinse your mouth)
+  W.rinse = new THREE.Group(); W.rinse.position.set(-6.4, 0, -1.4); root.add(W.rinse);
+  W.rinse.add(new THREE.Mesh(new THREE.LatheGeometry([0, 1, 2, 3].map((i) => new THREE.Vector2(i ? 0.55 + i * 0.06 : 0, i * 0.5)), 24), M("#7ae7ff", { transparent: true, opacity: 0.5, side: THREE.DoubleSide })));
+  W.rinse.userData.home = W.rinse.position.clone();
+  // toothpick
+  W.pick = new THREE.Group(); root.add(W.pick);
+  const pg = new THREE.CylinderGeometry(0.045, 0.045, 2.4, 8); const pm = M("#e8c98f", { rimStr: 0.2 }); W.pick.add(new THREE.Mesh(pg, pm));
+  [1.28, -1.28].forEach((y) => { const tip = new THREE.Mesh(new THREE.ConeGeometry(0.045, 0.18, 8), pm); tip.position.y = y; if (y < 0) tip.rotation.x = Math.PI; W.pick.add(tip); });
+  W.pickHome = { p: V3(-2.4, 0.08, 3.6), r: V3(0, 0, Math.PI / 2) };
+  // soap bottle + pipette
+  W.soap = new THREE.Group(); W.soap.position.set(3.8, 0, -1.6); root.add(W.soap);
+  W.soap.add(mk(new THREE.CapsuleGeometry(0.75, 1.6, 8, 20), M("#36d6a0", { transparent: true, opacity: 0.85, rimStr: 0.6 }), 0, 1.55, 0));
+  W.soap.add(mk(new THREE.CylinderGeometry(0.28, 0.28, 0.5, 16), chromeB, 0, 3.3, 0));
+  W.pip = new THREE.Group(); root.add(W.pip);
+  W.pip.add(mk(new THREE.CylinderGeometry(0.09, 0.05, 2.2, 12), M("#e9f4ff", { transparent: true, opacity: 0.45 }), 0, 0, 0));
+  W.pipBulb = mk(new THREE.SphereGeometry(0.26, 16, 12), M("#ff6fd0", { rimStr: 0.4 }), 0, 1.25, 0); W.pipBulb.scale.set(1, 1.4, 1); W.pip.add(W.pipBulb);
+  W.pipHome = { p: V3(2.6, 0.12, 2.8), r: V3(0, 0.4, Math.PI / 2) };
+  // salt + measuring spoon
+  W.salt = new THREE.Group(); W.salt.position.set(5.6, 0, 0.8); root.add(W.salt);
+  W.salt.add(mk(new THREE.CylinderGeometry(0.6, 0.65, 1.9, 24), M("#ffffff", { rimStr: 0.3 }), 0, 0.95, 0));
+  W.salt.add(mk(new THREE.SphereGeometry(0.6, 24, 12, 0, TAU, 0, Math.PI / 2), chrome, 0, 1.9, 0));
+  W.spoon = new THREE.Group(); root.add(W.spoon);
+  const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 10, 0, TAU, Math.PI / 2, Math.PI / 2), chrome); W.spoon.add(bowl);
+  W.spoon.add(mk(new THREE.BoxGeometry(1.6, 0.05, 0.14), chrome, 0.95, 0.05, 0));
+  W.spoonSalt = mk(new THREE.SphereGeometry(0.27, 16, 8, 0, TAU, 0, Math.PI / 2), M("#ffffff", { rimStr: 0.2 }), 0, -0.06, 0); W.spoon.add(W.spoonSalt);
+  W.spoonHome = { p: V3(4.6, 0.32, 2.6), r: V3(0, -0.3, 0) };
+  W.grains = scatterInstances(new THREE.BoxGeometry(0.05, 0.05, 0.05), M("#ffffff", { rim: false }), 40, (r) => V3((r() - 0.5) * 0.4, r(), (r() - 0.5) * 0.4), 9, [0.8, 1.2]); W.grains.visible = false; root.add(W.grains);
+  // stirring stick
+  W.stick = mk(new THREE.BoxGeometry(0.12, 4.2, 0.04), M("#d8b07a", { rimStr: 0.2 }), 1.4, 0.06, 4); W.stick.rotation.set(Math.PI / 2, 0, 0.3); root.add(W.stick); W.stickHome = { p: W.stick.position.clone(), r: W.stick.rotation.clone() };
+  // ice bucket with the chilled alcohol bottle
+  const bucket = new THREE.Group(); bucket.position.set(6.6, 0, -3.6); root.add(bucket);
+  bucket.add(mk(new THREE.CylinderGeometry(1.7, 1.4, 1.8, 32, 1, true), chrome, 0, 0.9, 0));
+  for (let i = 0; i < 10; i++) { const c = mk(new THREE.BoxGeometry(0.42, 0.42, 0.42), M("#e8fbff", { transparent: true, opacity: 0.75, rimStr: 0.8 }), Math.cos(i) * 1.05, 1.55 + (i % 3) * 0.12, Math.sin(i * 1.7) * 1.05); c.rotation.set(i, i * 2, 0); bucket.add(c); }
+  W.bottle = new THREE.Group(); root.add(W.bottle);
+  W.bottle.add(mk(new THREE.CylinderGeometry(0.62, 0.62, 2.4, 24), M("#f4f0ff", { transparent: true, opacity: 0.55, rimStr: 0.9 }), 0, 1.2, 0));
+  W.bottle.add(mk(new THREE.CylinderGeometry(0.25, 0.4, 0.5, 16), M("#f4f0ff", { transparent: true, opacity: 0.55 }), 0, 2.65, 0));
+  W.bottle.add(mk(new THREE.CylinderGeometry(0.27, 0.27, 0.3, 16), M("#1b7fc4"), 0, 3.0, 0));
+  const lab = mk(new THREE.CylinderGeometry(0.64, 0.64, 1.0, 24, 1, true), M("#ffffff", { side: THREE.DoubleSide }), 0, 1.1, 0); W.bottle.add(lab);
+  W.bottleHome = { p: V3(6.6, 0.6, -3.6), r: V3(0, 0, 0) };
+  W.stream = mk(new THREE.CylinderGeometry(0.06, 0.06, 1, 8), M("#f6f0ff", { transparent: true, opacity: 0.6, depthWrite: false }), 0, 0, 0); W.stream.visible = false; root.add(W.stream);
+  // fresh alcohol tube in a little rack
+  W.tube = new THREE.Group(); W.tube.position.set(-4.4, 0, 0.8); root.add(W.tube);
+  W.tube.add(mk(new THREE.BoxGeometry(1.4, 0.6, 1.0), chromeB, 0, 0.3, 0));
+  const tp = [new THREE.Vector2(0, 0.3), new THREE.Vector2(0.28, 0.42), new THREE.Vector2(0.34, 0.8), new THREE.Vector2(0.34, 3.2)];
+  W.tube.add(new THREE.Mesh(new THREE.LatheGeometry(tp, 24), M("#e9f4ff", { transparent: true, opacity: 0.3, depthWrite: false, side: THREE.DoubleSide, rimStr: 0.9 })));
+  W.tube.add(mk(new THREE.CylinderGeometry(0.3, 0.26, 1.6, 20), W.alcM, 0, 1.4, 0));
+  W.tubeDNA = new THREE.Group(); W.tubeDNA.visible = false; W.tube.add(W.tubeDNA);
+  // name tags
+  W.tags = {
+    cup: tag("10 mL distilled water"), pick: tag("sterile toothpick"), rinse: tag("water to rinse"), soap: tag("liquid dish soap"), pip: tag("dropper"),
+    salt: tag("table salt"), spoon: tag("½ tsp"), stick: tag("stirring stick"), bottle: tag("isopropyl alcohol (chilled)"), tube: tag("fresh alcohol"),
+  };
+  for (const k in W.tags) { W.tags[k].visible = false; root.add(W.tags[k]); }
+  W.tick = (dt, TT) => { W.floor.material.map.offset.y = (TT * 0.35) % 1; W.orbs.forEach((o, i) => { o.position.y = o.userData.y + Math.sin(TT * 0.6 + i) * 0.6; }); };
+  return W;
+};
+function setLevels(W, w, a) {
+  if (Math.abs(W.lvl.w - w) > 0.004) { W.water.geometry.dispose(); W.water.geometry = frustum(0.04, w); W.lvl.w = w; }
+  W.alc.visible = a > 0.005;
+  if (W.alc.visible && Math.abs(W.lvl.a - a) > 0.004) { W.alc.geometry.dispose(); W.alc.geometry = frustum(w, w + a); W.lvl.a = a; }
+}
+const LS = () => ({ rinse: 0, scrape: 0, scraping: false, swirl: 0, cells: 0, soap: 0, salt: 0, stir: 0, stirring: false, lyse: 0, alc: 0, dna: 0, spool: 0, tags: [], cam: null });
+/* place a prop along a path: from home to a target pose */
+function pose(obj, home, p, r, u) { obj.position.copy(lerpV(home.p, p, u)); obj.rotation.set(lerp(home.r.x, r.x, u), lerp(home.r.y, r.y, u), lerp(home.r.z, r.z, u)); }
+function labDraw(W, S, TT) {
+  const mouthW = W.mouth.getWorldPosition(V3());
+  // rinse: cup to the mouth, tip, back
+  const ru = Math.sin(clamp(S.rinse) * Math.PI);
+  W.rinse.position.copy(lerpV(W.rinse.userData.home, mouthW.clone().add(V3(0.95, -0.75, 1.05)), ru)); W.rinse.rotation.z = ss(S.rinse, 0.3, 0.5) * 0.9 * (1 - ss(S.rinse, 0.6, 0.8));
+  // toothpick: home -> cheek (scrape) -> cup (swirl) -> DNA spool -> fresh tube
+  const cheek = mouthW.clone().add(V3(0.25, 0, 0.35)), inCup = V3(0, 1.4, 0), cupTop = V3(0, CUP_H + 1.2, 0);
+  if (S.spool > 0) {
+    const sp = S.spool; let p, r = V3(0.25, 0, 0.1);
+    if (sp < 0.35) p = lerpV(cupTop, V3(0.2, LV.soap + 0.9, 0.1), ss(sp, 0, 0.35));
+    else if (sp < 0.5) { p = V3(0.2 + Math.cos(TT * 9) * 0.08, LV.soap + 0.9, 0.1 + Math.sin(TT * 9) * 0.08); r = V3(0.25, TT * 6, 0.1); }
+    else { const tubeTop = W.tube.position.clone().add(V3(0, 4.2, 0)); p = sp < 0.8 ? lerpV(V3(0.2, LV.soap + 0.9, 0.1).add(V3(0, ss(sp, 0.5, 0.6) * 3.6, 0)), tubeTop, ss(sp, 0.6, 0.8)) : lerpV(tubeTop, tubeTop.clone().add(V3(0, -2.2, 0)), ss(sp, 0.8, 1)); }
+    W.pick.position.copy(p); W.pick.rotation.set(r.x, r.y, r.z);
+  } else if (S.swirl > 0) {
+    const u = S.swirl; const p = u < 0.3 ? lerpV(cheek, cupTop, ss(u, 0, 0.3)) : lerpV(cupTop, inCup, ss(u, 0.3, 0.45));
+    if (u > 0.45 && u < 0.92) { p.x += Math.cos(TT * 7) * 0.7; p.z += Math.sin(TT * 7) * 0.7; }
+    if (u >= 0.92) p.copy(lerpV(inCup, V3(W.pickHome.p.x, 0.08, W.pickHome.p.z), ss(u, 0.92, 1)));
+    W.pick.position.copy(p); const rr = u >= 0.92 ? ss(u, 0.92, 1) : 0; W.pick.rotation.set(0.25 * (1 - rr), 0, lerp(0.1, Math.PI / 2, rr));
+  } else if (S.scrape > 0) {
+    const u = ss(S.scrape, 0, 0.25); W.pick.position.copy(lerpV(W.pickHome.p, cheek.clone().add(V3(0.9, 0, 0.6)), u));
+    if (S.scraping) W.pick.position.add(V3(0, Math.sin(TT * 18) * 0.08, Math.cos(TT * 18) * 0.04));
+    W.pick.rotation.set(0, -0.6 * u, lerp(Math.PI / 2, 1.25, u));
+  } else { W.pick.position.copy(W.pickHome.p); W.pick.rotation.set(W.pickHome.r.x, W.pickHome.r.y, W.pickHome.r.z); }
+  W.cells.visible = S.cells > 0.01; if (W.cells.visible) { W.cells.scale.setScalar(1); W.cells.rotation.y = TT * 0.05; W.cells.material.opacity = 1; }
+  // soap: dropper to the cup, squeeze
+  const su = S.soap, over = V3(0.6, CUP_H + 1.6, 0.3);
+  pose(W.pip, W.pipHome, over, V3(0, 0, 0), ss(su, 0, 0.3) * (1 - ss(su, 0.85, 1)));
+  W.pipBulb.scale.set(1, 1.4 - 0.5 * Math.sin(clamp((su - 0.35) / 0.4) * Math.PI), 1);
+  // salt: spoon to the cup, tip, grains fall
+  const tu = S.salt; pose(W.spoon, W.spoonHome, V3(0.4, CUP_H + 1.2, 0.2), V3(0, 0, -1.2 * ss(tu, 0.35, 0.55)), ss(tu, 0, 0.3) * (1 - ss(tu, 0.85, 1)));
+  W.spoonSalt.visible = tu < 0.5;
+  W.grains.visible = tu > 0.4 && tu < 0.8; if (W.grains.visible) { const f = ss(tu, 0.4, 0.8); W.grains.position.set(0.2, CUP_H + 1.0 - f * (CUP_H - LV.soap + 0.8), 0.2); }
+  // stirring
+  if (S.stir > 0 && S.stir < 1) { W.stick.position.set(Math.cos(TT * 4) * 0.6, 2.2, Math.sin(TT * 4) * 0.6); W.stick.rotation.set(0, 0, 0.12); }
+  else { W.stick.position.copy(W.stickHome.p); W.stick.rotation.copy(W.stickHome.r); }
+  // cloudy lysed solution
+  W.waterM.color.set("#9fdcff").lerp(new THREE.Color("#c9f2df"), clamp(S.soap * 0.6 + S.lyse * 0.4)); W.waterM.opacity = 0.42 + S.lyse * 0.2;
+  if (W.cells.visible) W.cells.scale.setScalar(1 - S.lyse * 0.6);
+  // alcohol: bottle tilts at the rim and pours down the side
+  const au = S.alc, rimPt = V3(-CUP_R1 - 0.3, CUP_H + 2.6, 0);
+  pose(W.bottle, W.bottleHome, rimPt, V3(0, 0, -1.9 * ss(au, 0.25, 0.4)), ss(au, 0, 0.25) * (1 - ss(au, 0.88, 1)));
+  W.stream.visible = au > 0.38 && au < 0.86;
+  if (W.stream.visible) { const yTop = CUP_H + 0.1, yBot = lerp(LV.soap, LV.soap + 1.24, ss(au, 0.4, 0.85)); W.stream.position.set(-cupR(CUP_H) + 0.12, (yTop + yBot) / 2, 0); W.stream.scale.set(1, yTop - yBot, 1); }
+  const w = LV.water + (LV.soap - LV.water) * ss(S.soap, 0.4, 0.8), a = (LV.alc - LV.soap) * ss(au, 0.4, 0.85);
+  setLevels(W, w, a);
+  // DNA appears at the boundary, then leaves on the toothpick
+  W.dna.visible = S.dna > 0.01 && S.spool < 0.5; W.dnaM.opacity = 0.9 * clamp(S.dna);
+  if (W.dna.visible) { W.dna.scale.set(1, lerp(0.2, 1, S.dna), 1); W.dna.position.y = 0; }
+  W.tubeDNA.visible = S.spool > 0.95;
+  if (S.spool > 0.5 && S.spool < 0.95) { W.dna.visible = true; W.dna.scale.setScalar(0.35); W.dna.position.copy(W.pick.position).add(V3(0, -1.4 - LV.soap * 0.35, 0)); }
+  // tags
+  const tp = { cup: V3(0, CUP_H + 0.9, 1.9), pick: W.pick.position.clone().add(V3(0, 0.6, 0)), rinse: W.rinse.position.clone().add(V3(0, 2.1, 0)), soap: V3(3.8, 4.1, -1.6), pip: W.pip.position.clone().add(V3(0, 0.8, 0)),
+    salt: V3(5.6, 2.9, 0.8), spoon: W.spoon.position.clone().add(V3(0.6, 0.6, 0)), stick: V3(1.6, 0.8, 4.2), bottle: W.bottle.position.clone().add(V3(0, 3.8, 0)), tube: V3(-4.4, 4.0, 0.8) };
+  for (const k in W.tags) { const s = W.tags[k]; s.visible = S.tags.includes(k); if (s.visible) s.position.copy(tp[k]); }
+}
+
+/* ================= MICRO WORLD (inside the cup) ================= */
+const NCELL = 3;
+WORLD_BUILDERS.micro = () => {
+  const root = new THREE.Group(), W = { root };
+  W.bgTex = y2kBackground([[0, "#120b3d"], [0.5, "#3b1a7a"], [1, "#7a2a9a"]]);
+  W.bubbles = bubbleField(40, [-40, 40, -24, 24, -40, -10, 0.5, 0.6], 2, "#f3e8ff"); root.add(W.bubbles);
+  const rnd = mulberry(11);
+  W.cells = [];
+  const centers = [V3(-8, 0.5, 0), V3(0.5, -0.8, -2), V3(8.5, 0.8, 0.5)];
+  for (let k = 0; k < NCELL; k++) {
+    const c = new THREE.Group(); c.position.copy(centers[k]); root.add(c);
+    const memM = M("#ffb8de", { transparent: true, opacity: 0.38, depthWrite: false, rimStr: 1.0, rimColor: "#ffffff", side: THREE.DoubleSide });
+    const mem = new THREE.Mesh(smoothBlob(3.3, 20 + k, 0.16, [1, 0.24, 1], 32, 18), memM); mem.rotation.x = 1.25; c.add(mem);
+    const nucM = M("#8a5cff", { transparent: true, opacity: 0.45, depthWrite: false, rimStr: 0.8 });
+    const nuc = new THREE.Mesh(new THREE.SphereGeometry(1.0, 28, 18), nucM); nuc.scale.set(1, 0.8, 0.7); c.add(nuc);
+    // the cell's DNA: tangled inside the nucleus, loose after lysis, rope at the alcohol boundary
+    const coiled = [], loose = [], rope = [];
+    let p = V3(0, 0, 0), q = V3(0, 0, 0);
+    for (let i = 0; i < 44; i++) {
+      p = p.clone().add(V3((rnd() - 0.5) * 0.7, (rnd() - 0.5) * 0.7, (rnd() - 0.5) * 0.5)); if (p.length() > 0.75) p.multiplyScalar(0.75 / p.length()); coiled.push(p);
+      q = q.clone().add(V3((rnd() - 0.5) * 1.6, (rnd() - 0.5) * 1.4, (rnd() - 0.5) * 1.0)); if (q.length() > 3.4) q.multiplyScalar(3.4 / q.length()); loose.push(q);
+      const t = i / 43, ang = t * TAU * 3 + (k * TAU) / NCELL; rope.push(V3(lerp(-12, 4, t), 5.0 + Math.sin(ang) * 0.32, Math.cos(ang) * 0.32).sub(centers[k]));
+    }
+    const dnaM = M("#ffffff", { emissive: "#bfe8ff", ei: 0.35, rimStr: 0.6 });
+    const dna = new THREE.Mesh(new THREE.BufferGeometry(), dnaM); c.add(dna);
+    // proteins bound to DNA (they come off with salt)
+    const prot = []; for (let i = 0; i < 6; i++) { const m = new THREE.Mesh(smoothBlob(0.22, 50 + i + k * 9, 0.2, [1, 1, 1], 10, 8), M("#c18cff", { rimStr: 0.5 })); c.add(m); prot.push({ m, i: 4 + i * 7, dir: V3(rnd() - 0.5, rnd() - 0.5, rnd() - 0.5).normalize() }); }
+    // salt ions near this cell
+    const na = [], cl = [];
+    for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 8), M("#ffd54a", { emissive: "#7a5a00", ei: 0.4 })); m.userData = { from: V3((rnd() - 0.5) * 12, (rnd() - 0.5) * 9, (rnd() - 0.5) * 4), i: 2 + i * 4 + (i % 2) }; c.add(m); na.push(m); }
+    for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.22, 12, 8), M("#5fe08a", { emissive: "#0d4a22", ei: 0.3 })); m.userData = { from: V3((rnd() - 0.5) * 12, (rnd() - 0.5) * 9, (rnd() - 0.5) * 4), ph: rnd() * 6 }; c.add(m); cl.push(m); }
+    // membrane fragments wrapped by soap (micelles)
+    const mic = []; for (let i = 0; i < 16; i++) { const g = new THREE.Group(); for (let j = 0; j < 5; j++) { const s = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), M(j % 2 ? "#ffb8de" : "#36d6a0", { rimStr: 0.3 })); s.position.copy(fibSphere(5, j).multiplyScalar(0.18)); g.add(s); } g.visible = false; c.add(g);
+      const a = rnd() * TAU; mic.push({ g, start: V3(Math.cos(a) * 3.1, (rnd() - 0.5) * 0.6, Math.sin(a) * 3.1 * 0.3), dir: V3(Math.cos(a), (rnd() - 0.5) * 0.8, Math.sin(a) * 0.5).normalize() }); }
+    W.cells.push({ g: c, mem, memM, nuc, nucM, dna, coiled, loose, rope, prot, na, cl, mic, lastKey: "" });
+  }
+  // soap molecules drifting in (head + tail)
+  W.soapMols = []; for (let i = 0; i < 40; i++) { const g = new THREE.Group(); const h = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), M("#36d6a0", { rimStr: 0.4 })); const t = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.5, 6), M("#dffcef")); t.position.y = -0.3; g.add(h, t); g.userData = { p: V3((rnd() - 0.5) * 34, (rnd() - 0.5) * 18, (rnd() - 0.5) * 6), ph: rnd() * 6 }; root.add(g); W.soapMols.push(g); }
+  // alcohol layer and boundary
+  W.boundary = new THREE.Mesh(new THREE.PlaneGeometry(60, 30), M("#ffffff", { transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide, rim: false })); W.boundary.rotation.x = -Math.PI / 2; W.boundary.position.y = 5.0; root.add(W.boundary);
+  W.alcLayer = new THREE.Mesh(new THREE.BoxGeometry(60, 12, 30), M("#efe6ff", { transparent: true, opacity: 0.1, depthWrite: false, rim: false })); W.alcLayer.position.y = 11.0; root.add(W.alcLayer);
+  W.tagAlc = tag("alcohol layer", { h: 0.8 }); W.tagWat = tag("soapy, salty water", { h: 0.8 }); root.add(W.tagAlc, W.tagWat);
+  W.tick = (dt, TT) => W.bubbles.tick(TT);
+  return W;
+};
+const MS = () => ({ soapIn: 0, lyse: 0, salt: 0, alc: 0, bundle: 0, cam: null });
+function microDraw(W, S, TT) {
+  W.soapMols.forEach((g, i) => { const d = g.userData; g.visible = S.soapIn > 0.01 && S.salt < 0.9; const c = W.cells[i % NCELL].g.position; const tgt = c.clone().add(V3(Math.cos(i) * 3.2, Math.sin(i * 1.3) * 0.6, Math.sin(i) * 1.2));
+    g.position.copy(lerpV(d.p, tgt, ss(S.soapIn, 0, 1) * (1 - S.lyse * 0.5))).add(wob3(i, TT * 0.6, 0.3)); g.rotation.set(TT + d.ph, d.ph, 0); });
+  W.cells.forEach((c, k) => {
+    const L1 = S.lyse, B = S.bundle;
+    c.memM.opacity = 0.38 * (1 - ss(L1, 0.1, 0.6)); c.mem.visible = c.memM.opacity > 0.01; c.mem.scale.setScalar(1 + Math.sin(TT * 3 + k) * 0.02 * L1);
+    c.nucM.opacity = 0.45 * (1 - ss(L1, 0.4, 0.9)); c.nuc.visible = c.nucM.opacity > 0.01;
+    c.g.position.y = [0.5, -0.8, 0.8][k] + Math.sin(TT * 0.6 + k) * 0.15 * (1 - B);
+    c.mic.forEach((m, i) => { const u = ss(L1, 0.15 + (i % 5) * 0.03, 0.9); m.g.visible = u > 0.01 && B < 0.9; m.g.position.copy(m.start).addScaledVector(m.dir, u * 4).add(wob3(i + k * 20, TT * 0.5, 0.15)); m.g.rotation.y = TT; });
+    // DNA path
+    const key = [L1, B].map((x) => x.toFixed(3)).join(",");
+    if (key !== c.lastKey) {
+      c.lastKey = key; const pts = c.coiled.map((p, i) => { const a = lerpV(p, c.loose[i], ss(L1, 0.45, 1)); return lerpV(a, c.rope[i], ss(B, 0, 1)); });
+      c.dna.geometry.dispose(); c.dna.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), LQ(160, 110), lerp(0.05, 0.11, B), 5, false);
+      c.pts = pts;
+    }
+    // proteins sit on the DNA, then drift off when salt comes in
+    c.prot.forEach((p) => { const base = c.pts[p.i]; p.m.position.copy(base).addScaledVector(p.dir, 0.2 + ss(S.salt, 0.3, 1) * 3.2); p.m.visible = L1 > 0.4 && S.alc < 0.5; });
+    // Na+ ions settle along the DNA backbone, Cl- stays loose
+    c.na.forEach((m) => { m.visible = S.salt > 0.01 && S.alc < 0.5; const tgt = c.pts[m.userData.i].clone().add(V3(0, 0.18, 0)); m.position.copy(lerpV(m.userData.from, tgt, ss(S.salt, 0.1, 0.8))); });
+    c.cl.forEach((m) => { m.visible = S.salt > 0.01 && S.alc < 0.5; m.position.copy(m.userData.from).add(wob3(m.userData.ph * 10, TT * 0.5, 0.6)); });
+  });
+  W.boundary.visible = W.alcLayer.visible = S.alc > 0.01; W.boundary.material.opacity = 0.18 * S.alc; W.alcLayer.material.opacity = 0.12 * S.alc;
+  W.tagAlc.visible = W.tagWat.visible = S.alc > 0.5; W.tagAlc.position.set(-12, 6.4, 2); W.tagWat.position.set(-12, 3.6, 2);
+}
+
+/* =====================================================================
+   Lab flow: safety, Stage 1-3, zoom-in cutscenes, discussion, report card
+   ===================================================================== */
+let LW = null, LSt = null;   // lab world + its state
+function labCam(p, l, fov = 40) { return { p: V3(...p), l: V3(...l), fov }; }
+const CAM = {
+  wide: labCam([2, 9, 24], [2.6, 2.2, 0], 40), bust: labCam([-4, 7, 6.5], [-7.2, 4.8, -3.8], 42), cup: labCam([3.2, 6.4, 12.5], [2.0, 2.0, 0], 38),
+  cupTop: labCam([3.6, 9, 11.5], [2.0, 2.6, 0], 38), pour: labCam([1, 7.6, 13.5], [1.4, 3.9, 0], 40), close: labCam([1.8, 3.4, 10.5], [1.0, 1.7, 0], 36), tube: labCam([0.5, 6.5, 12], [-0.6, 2.4, 0.2], 40),
+};
+let camFrom = CAM.wide, camTo = CAM.wide, camU = 1;
+function lerpCam(a, b, u) { return { p: lerpV(a.p, b.p, u), l: lerpV(a.l, b.l, u), fov: lerp(a.fov, b.fov, u) }; }
+function labFrame(TT) { labDraw(LW, LSt, TT); const c = lerpCam(camFrom, camTo, smooth(camU)); c.p = c.p.clone().add(V3(Math.sin(TT * 0.25) * 0.25, 0, 0)); return { cam: c, labels: LSt.labels ? LSt.labels() : [] }; }
+async function moveCam(to, dur = 1.6) { camFrom = lerpCam(camFrom, camTo, smooth(camU)); camTo = to; camU = 0; await beat(dur, (u, TT) => { camU = u; return labFrame(TT); }); }
+async function act(dur, fn) { await beat(dur, (u, TT) => { fn(u); return labFrame(TT); }); hold(labFrame); }
+function enterLab() { LW = useWorld("lab"); if (!LSt) LSt = LS(); hold(labFrame); }
+/* fast-forward the lab state to the start of a stage (resume / preview) */
+function stateFor(stg) {
+  const s = LS();
+  if (stg >= 2) Object.assign(s, { rinse: 1, scrape: 0, swirl: 1, cells: 1 });
+  if (stg >= 3) Object.assign(s, { soap: 1, salt: 1, stir: 1, lyse: 1 });
+  if (stg >= 4) Object.assign(s, { alc: 1, dna: 1, spool: 1 });
+  return s;
+}
+
+/* ---------------- safety ---------------- */
+async function safety() {
+  enterLab(); camFrom = camTo = CAM.wide; camU = 1;
+  LSt.tags = ["cup", "pick", "soap", "salt", "bottle", "tube"];
+  say("Welcome to the lab bench! Everything from the materials list is here. Before you start, <b>safety first</b>: don't ingest any materials, keep isopropyl alcohol away from your eyes and mouth, dispose of materials properly, and wash your hands before and after.");
+  await cont("I'm ready");
+  say(null);
+  await ask({ id: "safe", tag: "Safety check", q: "Which of these is <b>NOT</b> okay during this lab?", opts: ["Tasting the salty soap water to see if it's mixed", "Washing your hands before and after", "Keeping the alcohol away from your eyes and mouth"], a: 0,
+    why: ["", "That's one of the safety rules. Which choice breaks a rule?", "That's one of the safety rules. Which choice breaks a rule?"], after: "Never ingest any lab materials, even ones that sound harmless like salt water." });
+}
+
+/* ---------------- Stage 1: cell collection ---------------- */
+async function stage1() {
+  setStage(1); enterLab(); tick(0);
+  LSt.tags = ["rinse"]; await moveCam(CAM.bust, 1.8);
+  say("<b>Step 1.</b> Rinse your mouth with water to wash away food bits and other debris, so you collect mostly cheek cells.");
+  await choose([{ key: 1, label: "Rinse ▸" }]);
+  SND.pour(1.0); await act(2.2, (u) => (LSt.rinse = u)); tick(1);
+  LSt.tags = ["pick"];
+  say("<b>Step 2.</b> Gently scrape the inside of your cheek with the sterile toothpick for about <b>30 seconds</b>. <b>Press and hold</b> the button to scrape.");
+  await act(1.0, (u) => (LSt.scrape = u * 0.25));
+  await holdAction("Hold to scrape", 30, 4, (p, down) => { LSt.scraping = down; LSt.scrape = 0.25 + p * 0.75; }, "Keep scraping gently. Aim for the full <b>30 seconds</b> so you collect lots of cells.");
+  LSt.scraping = false; tick(2);
+  say("Each scrape picks up <b>thousands of cheek cells</b>. Your cheek lining sheds cells all the time, so this doesn't hurt you.");
+  await sleep(0.4);
+  LSt.tags = ["cup"]; await moveCam(CAM.cup, 1.4);
+  await picker({ id: "water", step: 3, q: "How much <b>distilled water</b> should be in the cup before you swirl the toothpick in it?", a: 1,
+    opts: [{ ic: "💧", label: "1 mL", sub: "a few drops" }, { ic: "🥤", label: "10 mL", sub: "about 2 teaspoons" }, { ic: "🪣", label: "100 mL", sub: "almost half a cup" }],
+    why: ["Too little to work with. Check the materials list.", "", "Way too much! The cells would be spread out so thin you'd never see the DNA."], after: "10 mL of distilled water. Distilled water is pure, so nothing extra gets mixed in with your sample." });
+  LSt.tags = ["cup", "pick"];
+  say("<b>Step 3.</b> Swirl the toothpick in the cup of distilled water to release the cheek cells.");
+  await choose([{ key: 1, label: "Swirl ▸" }]);
+  await act(3.6, (u) => { LSt.swirl = u; LSt.cells = ss(u, 0.5, 0.9); }); tick(3);
+  LSt.tags = [];
+  say("The water looks almost the same, but it's now full of your cells, far too small to see. Let's zoom in.");
+  await cont("Zoom in ▸");
+  await zoomCells();
+}
+async function zoomCells() {
+  await whiteOut(() => { useWorld("micro"); $("#proc").hidden = true; });
+  const W = cur, S = MS(); setNote("Zoomed way in. Not to scale: molecules are drawn huge so you can see them.");
+  const c0 = W.cells[0];
+  S.labels = () => [L("mem", "<b>Cell membrane</b><br>a thin layer made of fats (lipids)", c0.mem, "l", 0.3), L("nuc", "<b>Nucleus</b><br>has its own membrane", W.cells[1].nuc, "r", 0.22), L("dna", "<b>DNA</b><br>coiled up inside the nucleus", W.cells[2].dna, "r", 0.6)];
+  hold((TT) => { microDraw(W, S, TT); return { cam: { p: V3(Math.sin(TT * 0.15) * 2, 9, 20), l: V3(0, 0, 0), fov: 46 }, labels: S.labels() }; });
+  say("These are your <b>cheek cells</b> floating in the water. Each one is wrapped in a <b>cell membrane</b>, and its DNA is packed inside the <b>nucleus</b>, which has a membrane too. To get the DNA out, we have to break both membranes open.");
+  await cont();
+  setNote(null); await whiteOut(() => { enterLab(); $("#proc").hidden = false; });
+}
+
+/* ---------------- Stage 2: lysis solution ---------------- */
+async function stage2() {
+  setStage(2); enterLab(); tick(Math.max(G.steps, 3));
+  LSt.tags = ["soap", "pip"]; await moveCam(CAM.cupTop, 1.4);
+  await picker({ id: "soap", step: 4, q: "How much <b>liquid dish soap</b> do you add?", a: 0,
+    opts: [{ ic: "🧴", label: "1 mL", sub: "one dropper-full" }, { ic: "🧼", label: "10 mL", sub: "as much as the water" }, { ic: "🥄", label: "½ teaspoon", sub: "a spoonful" }],
+    why: ["", "That's the same amount as the water, way too much soap. You'd get a cup of suds.", "That's the salt measurement. Check the materials list for the soap."], after: "1 mL of soap is plenty to break open the cells." });
+  say("<b>Step 4.</b> Add 1 mL of liquid dish soap with the dropper.");
+  await choose([{ key: 1, label: "Add soap ▸" }]);
+  await act(2.6, (u) => (LSt.soap = u)); tick(4);
+  LSt.tags = ["salt", "spoon"];
+  await picker({ id: "salt", step: 5, q: "How much <b>table salt</b> do you add?", a: 1,
+    opts: [{ ic: "✖", label: "None", sub: "skip it" }, { ic: "🥄", label: "½ teaspoon", sub: "half a spoonful" }, { ic: "🧂", label: "3 tablespoons", sub: "a big pile" }],
+    why: ["The salt has a real job here. You'll see why when we zoom in.", "", "That's far more than the recipe calls for."], after: "Half a teaspoon of salt." });
+  say("<b>Step 5.</b> Add ½ teaspoon of table salt.");
+  await choose([{ key: 1, label: "Add salt ▸" }]);
+  await act(2.4, (u) => (LSt.salt = u));
+  LSt.tags = ["stick"]; await moveCam(CAM.cup, 1.0);
+  say("Now stir <b>gently</b> for 30 seconds. Stirring too hard breaks the long DNA strands into tiny pieces. <b>Press and hold</b> to stir.");
+  await holdAction("Hold to stir gently", 30, 4, (p, down) => { LSt.stirring = down; LSt.stir = down ? Math.min(0.99, Math.max(0.01, p)) : 0; }, "Keep stirring gently for the full <b>30 seconds</b>.");
+  LSt.stir = 1; tick(5); LSt.tags = [];
+  say("<b>Step 6.</b> Let the solution sit for <b>2 minutes</b> so the cell membranes can break down. (The timer is sped up.)");
+  await waitTimer(120, 5, (u, TT) => { LSt.lyse = u; return labFrame(TT); }); tick(6);
+  say("The liquid turned a little cloudy. What happened in there? Let's zoom in.");
+  await cont("Zoom in ▸");
+  await zoomLysis();
+}
+async function zoomLysis() {
+  await whiteOut(() => { useWorld("micro"); $("#proc").hidden = true; });
+  const W = cur, S = MS(); setNote("Zoomed way in. Not to scale.");
+  let labs = () => [L("soap", "<b>Soap molecules</b>", W.soapMols[3], "l", 0.22, ss(S.soapIn, 0.3, 0.6))];
+  const draw = (TT) => { microDraw(W, S, TT); return { cam: { p: V3(Math.sin(TT * 0.15) * 2, 9, 20), l: V3(0, 0, 0), fov: 46 }, labels: labs() }; };
+  hold(draw);
+  say("<b>Soap</b> breaks up fats and grease. That's why it cleans greasy dishes. Cell membranes and the nuclear membrane are made of fats (lipids)…");
+  await beat(3, (u, TT) => { S.soapIn = u; return draw(TT); });
+  labs = () => [L("mic", "<b>Membrane pieces</b><br>broken up and wrapped by soap", W.cells[0].mic[2].g, "l", 0.25, ss(S.lyse, 0.4, 0.7)), L("dna", "<b>DNA released</b><br>into the water", W.cells[1].dna, "r", 0.3, ss(S.lyse, 0.6, 0.9))];
+  say("…so the soap pulls the membranes apart. The cells and their nuclei burst open, and the <b>DNA spills out</b> into the water.");
+  await beat(5, (u, TT) => { S.lyse = u; return draw(TT); });
+  await cont();
+  labs = () => [L("na", "<b>Na⁺ (sodium) ions</b><br>from the salt", W.cells[1].na[3], "r", 0.18, ss(S.salt, 0.2, 0.5)), L("pr", "<b>Proteins</b><br>pulled off the DNA", W.cells[0].prot[1].m, "l", 0.3, ss(S.salt, 0.5, 0.8)), L("dna", "<b>DNA</b>", W.cells[2].dna, "r", 0.62)];
+  say("<b>Salt</b> splits into sodium (Na⁺, yellow) and chloride (Cl⁻, green) ions. DNA's backbone is <b>negatively charged</b>, so the positive Na⁺ ions cling to it and cancel out that charge. Now DNA strands can <b>clump together</b> instead of pushing each other away. Salt also helps pull <b>proteins</b> off the DNA.");
+  await beat(5, (u, TT) => { S.salt = u; return draw(TT); });
+  await cont();
+  setNote(null); await whiteOut(() => { enterLab(); $("#proc").hidden = false; });
+}
+
+/* ---------------- Stage 3: precipitation ---------------- */
+async function stage3() {
+  setStage(3); enterLab(); tick(Math.max(G.steps, 6));
+  LSt.tags = ["bottle"]; await moveCam(CAM.wide, 1.2);
+  await picker({ id: "cold", step: 7, q: "Which isopropyl alcohol should you use?", a: 0,
+    opts: [{ ic: "🧊", label: "Chilled", sub: "from the ice bucket" }, { ic: "🌡️", label: "Room temperature", sub: "from the shelf" }, { ic: "🔥", label: "Warm", sub: "heated up" }],
+    why: ["", "It needs to be cold. You'll find out why in a moment.", "Heat works against you here. The recipe says chilled."], after: "Chilled. DNA comes out of solution better in cold alcohol." });
+  await ask({ id: "pour", low: true, tag: "Step 7", q: "How should you add the 10 mL of chilled alcohol?", opts: ["Pour it quickly into the middle of the cup", "Slowly drizzle it down the side of the cup", "Add it, then stir well"], a: 1,
+    why: ["Pouring fast mixes the alcohol into the water. You need two separate layers.", "", "Stirring mixes the layers together. You need the alcohol to sit on top."],
+    after: "Drizzle slowly down the side. Alcohol is less dense than water, so it floats on top as a separate layer." });
+  LSt.tags = ["bottle"]; await moveCam(CAM.pour, 1.2);
+  say("<b>Step 7.</b> Slowly drizzle 10 mL of chilled isopropyl alcohol down the side of the cup.");
+  await choose([{ key: 1, label: "Drizzle slowly ▸" }]);
+  SND.pour(3.0); await act(5, (u) => (LSt.alc = u)); tick(7); LSt.tags = [];
+  LSt.labels = () => [L("al", "<b>Alcohol layer</b><br>floats on top", V3(-0.9, LV.soap + 0.75, 1.2), "l", 0.3), L("wa", "<b>Soapy, salty water</b><br>with your DNA", V3(-0.9, 0.6, 1.2), "l", 0.6)];
+  await moveCam(CAM.close, 1.4);
+  say("See the two layers? Now <b>wait 2–3 minutes without disturbing the cup.</b>");
+  await sleep(0.6);
+  await ask({ id: "wait", low: true, tag: "Step 8", q: "Your lab partner wants to stir the cup to “speed things up.” Should you let them?", opts: ["Yes, stirring makes the DNA show up faster", "No, stirring mixes the layers and breaks up the DNA"], a: 1,
+    why: ["Stirring mixes the two layers and breaks the long DNA strands into pieces too small to see.", ""], after: "Leave the cup alone and let the DNA collect where the layers meet." });
+  say("<b>Step 8.</b> Waiting… (timer sped up)");
+  await waitTimer(150, 6, (u, TT) => { LSt.dna = ss(u, 0.2, 1); return labFrame(TT); }); tick(8);
+  LSt.labels = null;
+  await picker({ id: "where", step: 9, q: "Where did the <b>white, stringy</b> DNA show up?", a: 1,
+    opts: [{ ic: "⬆️", label: "At the very top", sub: "surface of the alcohol" }, { ic: "↔️", label: "Where the layers meet", sub: "alcohol meets soapy water" }, { ic: "⬇️", label: "On the bottom", sub: "of the cup" }],
+    why: ["Look closer at the cup: the white strands are lower than that.", "", "Look again: the strands collect higher up, at the boundary."], after: "Right at the boundary, where the alcohol meets the soapy water." });
+  say("Why does DNA show up there? Let's zoom in one last time.");
+  await cont("Zoom in ▸");
+  await zoomPrecip();
+  LSt.tags = ["tube", "pick"]; await moveCam(CAM.tube, 1.4);
+  say("<b>Step 9.</b> Use the toothpick to wind up the DNA and move it to a tube of fresh alcohol to preserve it!");
+  await choose([{ key: 1, label: "Collect the DNA ▸" }]);
+  await act(5, (u) => (LSt.spool = u)); tick(9); LSt.tags = ["tube"];
+  say("<b>You extracted DNA!</b> That white, stringy clump is DNA from thousands of your cheek cells bundled together (with some RNA and protein mixed in). It's often small and wispy with cheek cells. Now answer the discussion questions.");
+  await cont("Discussion questions ▸");
+}
+async function zoomPrecip() {
+  await whiteOut(() => { useWorld("micro"); $("#proc").hidden = true; });
+  const W = cur, S = MS(); S.soapIn = 0; S.lyse = 1; S.salt = 1; setNote("Zoomed way in. Not to scale.");
+  let labs = () => [L("dna", "<b>DNA</b> from each cell", W.cells[0].dna, "l", 0.62, 1 - S.bundle)];
+  const draw = (TT) => { microDraw(W, S, TT); return { cam: { p: V3(Math.sin(TT * 0.15) * 2 + lerp(0, -3, S.bundle), lerp(9, 8.5, S.bundle), lerp(20, 17, S.bundle)), l: V3(lerp(0, -3, S.bundle), lerp(0, 3.6, S.bundle), 0), fov: 46 }, labels: labs() }; };
+  hold(draw);
+  say("The alcohol now sits on top of the soapy, salty water. DNA <b>dissolves in water but not in alcohol</b>.");
+  await beat(2.5, (u, TT) => { S.alc = u; return draw(TT); });
+  labs = () => [L("rope", "<b>DNA clumps together</b><br>(precipitates) where the layers meet", W.cells[1].dna, "r", 0.2, ss(S.bundle, 0.6, 1))];
+  say("Where the layers meet, the DNA comes out of solution, or <b>precipitates</b>. The strands tangle together into a clump. Chilled alcohol makes even more DNA precipitate, and the cold slows down enzymes in the cell juice that would chop DNA into pieces.");
+  await beat(6, (u, TT) => { S.bundle = u; return draw(TT); });
+  say("One DNA strand is far too thin to see. You can only see the clump because <b>millions of strands</b> from thousands of cells are bundled together.");
+  await cont();
+  setNote(null); await whiteOut(() => { enterLab(); $("#proc").hidden = false; });
+}
+
+/* ---------------- discussion + finish ---------------- */
+async function discussion() {
+  setStage(4); enterLab(); LSt.tags = []; camFrom = camTo = CAM.wide; camU = 1;
+  say(null);
+  for (let i = 0; i < QUESTIONS.length; i++) await write(QUESTIONS[i], i + 1);
+}
+function localDay(d) { const p = (n) => String(n).padStart(2, "0"); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+function verifyCode(name, day) { const s = `${(name || "").trim().toLowerCase().replace(/\s+/g, " ")}|${day}|lysis`; let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return ((h >>> 0).toString(36).toUpperCase() + "XXXXXX").slice(0, 6); }
+function finish() {
+  say(null); const d = new Date();
+  G.done = { date: d.toLocaleDateString(undefined, { year: "numeric", month: "short", day: "numeric" }), time: d.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" }), code: G.practice ? "PREVIEW" : verifyCode(G.name, localDay(d)) };
+  G.finished = true; save(); showEnd(); SND.fanfare();
+}
+function showEnd() {
+  $("#hud").hidden = false; $("#proc").hidden = true;
+  $("#endName").textContent = G.name || "Student"; $("#endSteps").textContent = `${G.steps}/9`;
+  $("#endFirst").textContent = `${ITEMS.filter((i) => G.items[i.id] && G.items[i.id].first).length}/${ITEMS.length}`;
+  $("#endDate").textContent = `${G.done.date} · ${G.done.time}`; $("#endCode").textContent = G.done.code; $("#end").hidden = false;
+}
+function buildReport() {
+  const rows = ITEMS.map((it) => { const r = G.items[it.id]; return `<div class="ritem"><span class="q">${esc(it.label)}</span><span>${r ? esc(r.ans) : ""}</span><span class="r ${!r ? "na" : r.first ? "ok" : "re"}">${!r ? "not done" : r.first ? "✔ first try" : `✔ after ${r.tries - 1} ${r.tries - 1 === 1 ? "retry" : "retries"}`}</span></div>`; }).join("");
+  const qs = QUESTIONS.map((q, i) => `<div class="rq">${i + 1}. ${esc(q.q)}</div><div class="rans"><b>${esc(q.starter)}</b> ${esc(G.answers[q.id] || "")}</div>`).join("");
+  $("#report").innerHTML = `<div class="rbtns"><button class="btn gold" id="rPrint">Print / Save as PDF</button><button class="btn ghost" id="rBack">Back</button></div>
+    <div class="rpage"><div class="rhead"><div><h1>Lab: Extracting DNA</h1><small>DNA Lysis Lab &middot; Forensic Science &middot; Mr. Almond &middot; virtual lab</small></div></div>
+    <div class="rmeta"><div><span>Name</span><b>${esc(G.name)}</b></div><div><span>Period</span><b>${esc(G.period)}</b></div><div><span>Finished</span><b>${G.done ? G.done.date + " " + G.done.time : ""}</b></div><div><span>Code</span><b>${G.done ? G.done.code : ""}</b></div></div>
+    <div class="rsec">Procedure</div><p style="margin:4px 0">Steps completed: <b>${G.steps} of 9</b> (cell collection, lysis solution, precipitation)</p>${rows}
+    <div class="rsec">Discussion questions</div>${qs}
+    <div class="rfoot">Every lab choice had to be right to move on; “after retries” means the student needed a hint first. Teacher check: name + date + code in the lab's “Check a completion code” tool.</div></div>`;
+  $("#rPrint").onclick = () => window.print(); $("#rBack").onclick = () => { $("#report").hidden = true; };
+}
+
+/* ---------------- run + title ---------------- */
+async function run(from) {
+  if (from > 1) { LSt = stateFor(from); }
+  if (from <= 1) await safety();
+  if (from <= 1) await stage1();
+  if (from <= 2) { G.resumeAt = 2; save(); await stage2(); }
+  if (from <= 3) { G.resumeAt = 3; save(); await stage3(); }
+  G.resumeAt = 4; save(); await discussion();
+  if (G.practice) { say("Teacher preview finished."); await cont("Back to the title"); location.reload(); return; }
+  finish();
+}
+function startGame(from, practice) {
+  SND.init(); G.name = $("#nameIn").value.trim(); G.period = $("#periodIn").value.trim(); G.practice = !!practice;
+  $("#title").hidden = true; $("#hud").hidden = false; $("#playerName").textContent = (G.name || "Student") + (G.period ? " · P" + G.period : "") + (practice ? " (preview)" : "");
+  if (from > 1) G.steps = Math.max(G.steps, [0, 0, 3, 6, 9][from]);
+  run(from);
+}
+(function boot() {
+  enterLab(); camFrom = camTo = CAM.wide; camU = 1;
+  hold((TT) => { labDraw(LW, LSt, TT); const a = TT * 0.07; return { cam: { p: V3(Math.sin(a) * 24, 10, Math.cos(a) * 24), l: V3(0, 2.4, 0), fov: 40 } }; });
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(SAVE_KEY) || "null"); } catch (e) {}
+  if (saved && saved.finished && saved.done) {
+    $("#resume").hidden = false; $("#resumeTxt").textContent = `Reopen ${saved.name}'s report card`;
+    $("#resumeBtn").onclick = () => { Object.assign(G, saved); $("#title").hidden = true; $("#playerName").textContent = G.name + (G.period ? " · P" + G.period : ""); showEnd(); };
+  } else if (saved && saved.resumeAt >= 2) {
+    $("#resume").hidden = false; $("#resumeTxt").textContent = `Continue as ${saved.name}: ${STAGES[saved.resumeAt].title}`;
+    $("#resumeBtn").onclick = () => { Object.assign(G, saved); $("#nameIn").value = saved.name; $("#periodIn").value = saved.period || ""; startGame(saved.resumeAt, false); };
+  }
+  $("#startBtn").onclick = () => {
+    if (!$("#nameIn").value.trim() || !$("#periodIn").value.trim()) { $("#nameWarn").hidden = false; return; }
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {} Object.assign(G, { steps: 0, items: {}, answers: {}, finished: false, resumeAt: 1 }); startGame(1, false);
+  };
+  $("#periodIn").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#startBtn").click(); });
+  document.querySelectorAll("[data-jump]").forEach((b) => (b.onclick = () => { if (!$("#nameIn").value.trim()) $("#nameIn").value = "Teacher"; startGame(+b.dataset.jump, true); }));
+  $("#skipBtn").onclick = () => { skipReq = true; };
+  $("#muteBtn").innerHTML = ICON.sound; $("#muteBtn").onclick = () => { SND.setMuted(!SND.muted); $("#muteBtn").innerHTML = SND.muted ? ICON.mute : ICON.sound; };
+  $("#teacherLink").onclick = (e) => { e.preventDefault(); $("#teacher").hidden = false; };
+  $("#tClose").onclick = () => { $("#teacher").hidden = true; };
+  $("#tDate").value = localDay(new Date());
+  $("#tCheck").onclick = () => { const ok = verifyCode($("#tName").value, $("#tDate").value) === $("#tCode").value.trim().toUpperCase(); $("#tResult").textContent = ok ? "✔ Code matches this name and date." : "✖ Code doesn't match. Check the spelling and date."; $("#tResult").className = ok ? "ok" : "bad"; };
+  $("#againBtn").onclick = () => location.reload();
+  $("#reportBtn").onclick = () => { buildReport(); $("#report").hidden = false; $("#report").scrollTop = 0; SND.click(); };
+  requestAnimationFrame(loop);
+})();
+
+</script>
+</html>
